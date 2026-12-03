@@ -50,3 +50,11 @@ def clean_today():
     yield
     reset_today(TODAY)
     timeutil.set_now(NOW)
+
+
+@pytest.fixture(autouse=True)
+async def _close_checkpointer():
+    """aiosqlite connections run in a worker thread; close them or the process can't exit."""
+    yield
+    from app.agents.checkpoint import close_checkpointer
+    await close_checkpointer()
