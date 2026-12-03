@@ -66,7 +66,7 @@ App: http://localhost:8000 (API under `/api`, docs at `/docs`).
 ## Progress
 - [x] Phase 0 — `.gitignore`, reference notes, CLAUDE.md, `.env.example`
 - [x] Phase 1 — skeleton, run scripts, synthetic CRM data, README
-- [ ] Phase 2 — roster agent + scheduler + leave/holiday checks (idempotency, Asia/Kolkata)
+- [x] Phase 2 — roster agent + scheduler + leave/holiday checks (idempotency, Asia/Kolkata)
 - [ ] Phase 3 — calling agent in text-test mode with structured outcomes
 - [ ] Phase 4 — voice: TTS + STT + browser call simulator over WebSockets
 - [ ] Phase 5 — escalation & reporting agent + emails + reports
