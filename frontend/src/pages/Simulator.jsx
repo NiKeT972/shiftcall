@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Mic, PhoneCall, PhoneOff, Send, Square } from 'lucide-react'
+import { Mic, PhoneCall, PhoneOff, Send, Smartphone, Square } from 'lucide-react'
 import { api, wsUrl } from '../lib/api'
 import { LANGS, reasonLabel } from '../lib/format'
 import Transcript from '../components/Transcript'
@@ -37,6 +37,31 @@ export default function Simulator({ cfg }) {
   const ws = useRef(null)
   const rec = useRef(null)
   const audioQ = useRef(Promise.resolve())
+  const poll = useRef(null)
+  const [phoneMsg, setPhoneMsg] = useState('')
+
+  useEffect(() => () => clearInterval(poll.current), [])
+
+  // Real phone (Twilio): the call rings your own verified number; follow it by polling the call record.
+  const callPhone = async () => {
+    setError(null); setTurns([]); setOutcome(null); setInfo(null); setPhase('ringing')
+    try {
+      const r = await api('/api/twilio/call', { method: 'POST', body: { staff_id: staffId, language: lang || undefined } })
+      setPhoneMsg(`Calling your verified number ${r.to}. Answer and play ${person?.name}.`)
+      clearInterval(poll.current)
+      poll.current = setInterval(async () => {
+        const c = await api(`/api/calls/${r.call_id}`).catch(() => null)
+        if (!c) return
+        setTurns(c.turns)
+        if (c.status === 'talking') setPhase('listening')
+        if (!['queued', 'ringing', 'talking'].includes(c.status)) {
+          clearInterval(poll.current)
+          setPhase('ended')
+          setOutcome({ status: c.status, outcome: { reason: c.reason, expected_checkin: c.expected_checkin, needs_help: c.needs_help, confidence: c.confidence, summary_en: c.summary_en }, escalations: [] })
+        }
+      }, 2000)
+    } catch (e) { setError(e); setPhase('idle') }
+  }
 
   useEffect(() => {
     api('/api/staff').then((s) => { setStaff(s); setStaffId((id) => id || s[0]?.id || '') }).catch(setError)
@@ -92,7 +117,10 @@ export default function Simulator({ cfg }) {
     sock.onclose = () => setPhase((p) => (p === 'ended' ? p : 'ended'))
   }
 
-  const hangup = () => { ws.current?.send(JSON.stringify({ type: 'hangup' })); }
+  const hangup = () => {
+    if (ws.current?.readyState === 1) ws.current.send(JSON.stringify({ type: 'hangup' }))
+    else { clearInterval(poll.current); setPhase('ended') }
+  }
 
   const sendText = (t) => {
     const v = (t ?? text).trim()
@@ -152,11 +180,15 @@ export default function Simulator({ cfg }) {
             </div>
             <div className="mt-4 flex gap-2">
               {!inCall ? (
-                <button className="btn-primary w-full justify-center" disabled={!staffId} onClick={start}><PhoneCall size={15} /> Start call</button>
+                <>
+                  <button className="btn-primary flex-1 justify-center" disabled={!staffId} onClick={start}><PhoneCall size={15} /> Start call</button>
+                  {cfg?.twilio && <button className="btn-ghost" disabled={!staffId} onClick={callPhone} title="Ring your own verified phone through Twilio"><Smartphone size={15} /> Call my phone</button>}
+                </>
               ) : (
                 <button className="btn w-full justify-center bg-rose-700 text-white hover:bg-rose-800" onClick={hangup}><PhoneOff size={15} /> Hang up</button>
               )}
             </div>
+            {phoneMsg && <p className="mt-2 text-xs text-emerald-700">{phoneMsg}</p>}
             {person && <p className="mt-3 text-xs text-slate-500">Reports to {person.bm} (BM) · {person.zm} (ZM). Phone numbers are fictional; nothing is dialled.</p>}
           </div>
 

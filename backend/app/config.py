@@ -95,6 +95,7 @@ class Settings(BaseSettings):
     twilio_from_number: str = ""
     twilio_test_to_number: str = ""
     public_base_url: str = ""
+    twilio_max_calls_per_run: int = 1
 
     _hhmm = field_validator(
         "roster_time", "daily_summary_time", "weekly_summary_time", "monthly_summary_time", "late_after",

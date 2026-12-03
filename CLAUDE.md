@@ -71,7 +71,7 @@ App: http://localhost:8000 (API under `/api`, docs at `/docs`).
 - [x] Phase 4 — voice: TTS + STT + browser call simulator over WebSockets
 - [x] Phase 5 — escalation & reporting agent + emails + reports
 - [x] Phase 6 — frontend pages and live graph
-- [ ] Phase 7 — optional Twilio real-call path
+- [x] Phase 7 — optional Twilio real-call path
 - [ ] Phase 8 — evaluation, README, Dockerfile, deployment guide, resume bullets
 
 ## Notes for the next session
