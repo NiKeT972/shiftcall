@@ -1,0 +1,61 @@
+# --- Reference material (never commit) ---
+_reference/
+
+# --- Secrets / local config ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+
+# --- Node / frontend ---
+node_modules/
+dist/
+.vite/
+*.log
+npm-debug.log*
+
+# --- Runtime data (generated locally; never commit) ---
+*.db
+*.sqlite
+*.sqlite3
+backend/var/
+data/generated/
+data/raw/
+reports_out/
+outbox/
+eval/audio/
+eval/results/*.wav
+
+# --- Model weights / large binaries ---
+models/
+*.bin
+*.pt
+*.pth
+*.onnx
+*.gguf
+*.safetensors
+*.wav
+*.mp3
+*.ogg
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
