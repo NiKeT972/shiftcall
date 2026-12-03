@@ -6,3 +6,7 @@ from datetime import date
 
 def escalate_run(run_id: str, day: date) -> list[dict]:
     return []
+
+
+def escalate_call(call_id: str) -> list[dict]:
+    return []

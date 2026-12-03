@@ -1,7 +1,7 @@
 """Read-only CRM endpoints: health, configuration summary, branches and staff."""
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy import func, select
 
 from . import db
@@ -82,3 +82,13 @@ def roster_today(force_all: bool = False):
     day = today_ist()
     with db.session_scope() as s:
         return build_roster(s, day, default_as_of(day), force_all=force_all).summary()
+
+
+@router.get("/tts")
+async def tts_preview(text: str, lang: str = "en"):
+    """Speak a line (used by the About page to check that text-to-speech works)."""
+    from .voice.tts import get_tts
+    audio = await get_tts().synthesize(text[:300], lang)
+    if not audio:
+        raise HTTPException(503, "Text-to-speech is not available (offline or TTS_ENGINE=none)")
+    return Response(content=audio[0], media_type=audio[1])
