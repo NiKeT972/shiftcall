@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import api_crm, api_runs, jobs
+from .voice import simulator
 from .agents.checkpoint import close_checkpointer, get_checkpointer
 from .config import settings
 from .crm.seed import ensure_attendance, seed_database
@@ -39,3 +40,4 @@ app = FastAPI(title="ShiftCall", version="0.1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_list, allow_methods=["*"], allow_headers=["*"])
 app.include_router(api_crm.router)
 app.include_router(api_runs.router)
+app.include_router(simulator.router)

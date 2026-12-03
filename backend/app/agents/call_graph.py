@@ -237,6 +237,12 @@ async def _run_call(call_id: str, staff: dict, channel: Channel, notify=None) ->
             notify({"type": "turn", "call_id": call_id, "speaker": "staff", "text_en": reply.get("text_en") or ""})
             resume = reply
         result = await graph.ainvoke(Command(resume=resume), cfg)
+        if req["type"] == "say":  # the extractor has now read the reply: share its translation
+            last = next((h for h in reversed(result.get("history") or []) if h["speaker"] == "staff"), None)
+            if last:
+                notify({"type": "translation", "call_id": call_id, "text_en": last.get("text_en") or "",
+                        "lang": last.get("lang") or lang, "llm_ms": result.get("llm_ms"),
+                        "llm": result.get("llm_backend")})
 
     closing = result.get("closing")
     if closing:
