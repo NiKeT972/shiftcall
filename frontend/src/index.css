@@ -11,6 +11,9 @@
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
+/* The app has one light theme; stop dark-mode browsers from darkening the graph and form controls. */
+:root, .react-flow { color-scheme: light; }
+
 body { @apply bg-navy-50 text-slate-800 antialiased; }
 
 @utility card { @apply rounded-lg border border-slate-200 bg-white shadow-sm; }

@@ -81,7 +81,7 @@ export default function RunGraph({ topology, states }) {
     <div className="h-[330px]">
       <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.12 }}
         nodesDraggable={false} nodesConnectable={false} elementsSelectable={false} panOnDrag zoomOnScroll={false}
-        colorMode="light" proOptions={{ hideAttribution: true }}>
+        proOptions={{ hideAttribution: true }}>
         <Background color="#e2e8f0" gap={18} />
       </ReactFlow>
     </div>
