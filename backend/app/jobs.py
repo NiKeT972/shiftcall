@@ -1,4 +1,4 @@
-"""Bodies of the scheduled jobs (see scheduler.py). Later phases fill these in."""
+"""Bodies of the scheduled jobs (see scheduler.py)."""
 from __future__ import annotations
 
 import logging
@@ -20,15 +20,18 @@ async def roster_job() -> None:
 
 
 async def daily_job() -> None:
-    log.info("daily summary (not implemented yet)")
+    from .reports.summaries import send_summaries
+    log.info("daily summaries: %s", await send_summaries("daily"))
 
 
 async def weekly_job() -> None:
-    log.info("weekly summary (not implemented yet)")
+    from .reports.summaries import send_summaries
+    log.info("weekly summaries: %s", await send_summaries("weekly"))
 
 
 async def monthly_job() -> None:
-    log.info("monthly summary (not implemented yet)")
+    from .reports.summaries import send_summaries
+    log.info("monthly summaries: %s", await send_summaries("monthly"))
 
 
 async def crm_tick_job() -> None:

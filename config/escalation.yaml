@@ -1,0 +1,82 @@
+# ShiftCall escalation rules.
+#
+# The escalation agent checks these after every roster run (and after each simulator call, for the
+# call-based rules). A rule fires when ALL of its `when` conditions hold.
+#
+# levels:   who is alerted. BM = the person's Branch Manager, ZM = Zonal Manager, HR = HR partner.
+#           The first level owns the escalation on the Escalations page.
+# severity: low | medium | high (sorting and email colour only)
+# period:   day | week | month. One escalation per person per rule per period, however many runs.
+#
+# Conditions you can use:
+#   status_in: [...]            call status: done, no_answer, voicemail, wrong_person, failed
+#   reason_in / reason_not_in   call reason (see the reason list in the README)
+#   attempt_gte: N              only after the retry (attempt 2)
+#   needs_help: true
+#   confidence_lt: 0.4          the agent wasn't sure what it heard
+#   late_days_week_gte: N       late or unmarked days this week (Mon..today), today included
+#   late_days_month_gte: N      late or unmarked days this calendar month, today included
+
+rules:
+  - id: unreachable
+    title: Unreachable after retry
+    when: {status_in: [no_answer, voicemail], attempt_gte: 2}
+    levels: [BM]
+    severity: medium
+    period: day
+
+  - id: sick_or_emergency
+    title: Sick or personal emergency
+    when: {status_in: [done], reason_in: [sick, personal_emergency]}
+    levels: [BM, HR]
+    severity: high
+    period: day
+
+  - id: needs_help
+    title: Asked for help
+    when: {status_in: [done], needs_help: true, reason_not_in: [sick, personal_emergency]}
+    levels: [BM, HR]
+    severity: high
+    period: day
+
+  - id: leave_not_applied
+    title: On leave but not applied
+    when: {status_in: [done], reason_in: [leave_not_applied]}
+    levels: [HR]
+    severity: low
+    period: day
+
+  - id: refused
+    title: Refused to give a reason
+    when: {status_in: [done], reason_in: [refused]}
+    levels: [BM]
+    severity: medium
+    period: day
+
+  - id: wrong_number
+    title: Wrong number on file
+    when: {status_in: [wrong_person]}
+    levels: [BM]
+    severity: low
+    period: day
+
+  - id: unclear_reply
+    title: Reply not understood
+    when: {status_in: [done], confidence_lt: 0.4}
+    levels: [BM]
+    severity: low
+    period: day
+
+  - id: late_week
+    title: 3+ late days this week
+    when: {late_days_week_gte: 3}
+    levels: [BM]
+    severity: medium
+    period: week
+
+  - id: late_month
+    title: 5+ late days this month
+    when: {late_days_month_gte: 5}
+    levels: [ZM]
+    severity: high
+    period: month
