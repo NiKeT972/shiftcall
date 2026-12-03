@@ -1,0 +1,60 @@
+{"id": "r01", "lang": "en", "text": "Hi, yes, I'm already at the Andheri site since nine, the app just didn't register my check-in. I'll mark it right now.", "reason": "forgot_to_mark", "expected_checkin": "11:00"}
+{"id": "r02", "lang": "en", "text": "Oh no, I completely forgot to punch in. I'm at my desk, give me ten minutes.", "reason": "forgot_to_mark", "expected_checkin": "11:10"}
+{"id": "r03", "lang": "en", "text": "I had to meet a distributor near the market about a pending payment, I'll be in by one o'clock.", "reason": "dealer_visit", "expected_checkin": "13:00"}
+{"id": "r04", "lang": "en", "text": "I'm with a dealer doing the stock count, should be done in about two hours.", "reason": "dealer_visit", "expected_checkin": "13:00"}
+{"id": "r05", "lang": "en", "text": "My train is running late, I'm still about an hour away from the office.", "reason": "travelling", "expected_checkin": "12:00"}
+{"id": "r06", "lang": "en", "text": "I've had a high fever since last night and the doctor asked me to rest today.", "reason": "sick", "expected_checkin": null}
+{"id": "r07", "lang": "en", "text": "My mother was taken to the hospital this morning, I can't come in today.", "reason": "personal_emergency", "expected_checkin": null}
+{"id": "r08", "lang": "en", "text": "I'm on leave today, I mentioned it to my manager last week but didn't put it in the system.", "reason": "leave_not_applied", "expected_checkin": null}
+{"id": "r09", "lang": "en", "text": "I don't want to discuss this on the phone, please don't call me.", "reason": "refused", "expected_checkin": null}
+{"id": "r10", "lang": "en", "text": "There's a strike in our area and no autos are running, I'll try to reach by half past twelve.", "reason": "travelling", "expected_checkin": "12:30"}
+{"id": "r11", "lang": "hi", "text": "हाँ जी, मैं ऑफिस में ही हूँ, बस पंच करना याद नहीं रहा। अभी कर देता हूँ।", "reason": "forgot_to_mark", "expected_checkin": "11:00"}
+{"id": "r12", "lang": "hi", "text": "डिस्ट्रीब्यूटर के यहाँ पेमेंट के सिलसिले में आया हूँ, दो बजे तक पहुँच जाऊँगा।", "reason": "dealer_visit", "expected_checkin": "14:00"}
+{"id": "r13", "lang": "hi", "text": "मैं एक डीलर के साथ स्टॉक मिला रहा हूँ, करीब एक घंटा और लगेगा।", "reason": "dealer_visit", "expected_checkin": "12:00"}
+{"id": "r14", "lang": "hi", "text": "ट्रेन लेट है सर, साढ़े बारह तक पहुँचूँगा।", "reason": "travelling", "expected_checkin": "12:30"}
+{"id": "r15", "lang": "hi", "text": "रास्ते में गाड़ी पंक्चर हो गई, आधे घंटे में आ जाऊँगा।", "reason": "travelling", "expected_checkin": "11:30"}
+{"id": "r16", "lang": "hi", "text": "कल रात से बहुत तेज़ बुखार है, आज नहीं आ पाऊँगा।", "reason": "sick", "expected_checkin": null}
+{"id": "r17", "lang": "hi", "text": "घर में अचानक कुछ ज़रूरी काम आ गया है, पिताजी को अस्पताल ले जाना है।", "reason": "personal_emergency", "expected_checkin": null}
+{"id": "r18", "lang": "hi", "text": "मैंने आज छुट्टी ली है, मैनेजर को बताया था पर पोर्टल पर अप्लाई नहीं किया।", "reason": "leave_not_applied", "expected_checkin": null}
+{"id": "r19", "lang": "hi", "text": "मुझे इस बारे में फ़ोन पर बात नहीं करनी।", "reason": "refused", "expected_checkin": null}
+{"id": "r20", "lang": "hi", "text": "Sir I am in office only, attendance mark karna bhool gaya, abhi karta hoon.", "reason": "forgot_to_mark", "expected_checkin": "11:00"}
+{"id": "r21", "lang": "mr", "text": "हो, मी ऑफिसमध्येच आहे, फक्त पंच करायचं राहून गेलं. आत्ता करतो.", "reason": "forgot_to_mark", "expected_checkin": "11:00"}
+{"id": "r22", "lang": "mr", "text": "डिस्ट्रिब्युटरकडे पेमेंटसाठी आलो आहे, दोन वाजेपर्यंत येईन.", "reason": "dealer_visit", "expected_checkin": "14:00"}
+{"id": "r23", "lang": "mr", "text": "एका डीलरकडे स्टॉक तपासतोय, अजून एक तास लागेल.", "reason": "dealer_visit", "expected_checkin": "12:00"}
+{"id": "r24", "lang": "mr", "text": "ट्रेन उशिरा आहे, साडे बारा पर्यंत पोहोचेन.", "reason": "travelling", "expected_checkin": "12:30"}
+{"id": "r25", "lang": "mr", "text": "गाडी पंक्चर झाली, अर्ध्या तासात येतो.", "reason": "travelling", "expected_checkin": "11:30"}
+{"id": "r26", "lang": "mr", "text": "कालपासून खूप ताप आहे, आज येऊ शकणार नाही.", "reason": "sick", "expected_checkin": null}
+{"id": "r27", "lang": "mr", "text": "घरी अचानक इमर्जन्सी आली आहे, वडिलांना दवाखान्यात न्यायचं आहे.", "reason": "personal_emergency", "expected_checkin": null}
+{"id": "r28", "lang": "mr", "text": "आज माझी रजा आहे, साहेबांना सांगितलं होतं पण पोर्टलवर अर्ज केला नाही.", "reason": "leave_not_applied", "expected_checkin": null}
+{"id": "r29", "lang": "mr", "text": "मला याबद्दल फोनवर बोलायचं नाही.", "reason": "refused", "expected_checkin": null}
+{"id": "r30", "lang": "mr", "text": "मी साइटवर पोहोचलो आहे, ॲप मध्ये हजेरी टाकायची विसरलो, दहा मिनिटात टाकतो.", "reason": "forgot_to_mark", "expected_checkin": "11:10"}
+{"id": "r31", "lang": "ta", "text": "ஆமாம், நான் ஆபீஸில்தான் இருக்கேன், பஞ்ச் பண்ண மறந்துட்டேன். இப்போவே பண்றேன்.", "reason": "forgot_to_mark", "expected_checkin": "11:00"}
+{"id": "r32", "lang": "ta", "text": "டிஸ்ட்ரிபியூட்டர் கிட்ட பேமென்ட் விஷயமா வந்திருக்கேன், ரெண்டு மணிக்குள்ள வந்துடுவேன்.", "reason": "dealer_visit", "expected_checkin": "14:00"}
+{"id": "r33", "lang": "ta", "text": "ஒரு டீலர் கடையில ஸ்டாக் எண்ணிட்டு இருக்கேன், இன்னும் ஒரு மணி நேரம் ஆகும்.", "reason": "dealer_visit", "expected_checkin": "12:00"}
+{"id": "r34", "lang": "ta", "text": "ரயில் லேட்டா வருது, பன்னிரண்டரைக்கு வந்துடுவேன்.", "reason": "travelling", "expected_checkin": "12:30"}
+{"id": "r35", "lang": "ta", "text": "வண்டி பஞ்சர் ஆயிடுச்சு, அரை மணி நேரத்துல வரேன்.", "reason": "travelling", "expected_checkin": "11:30"}
+{"id": "r36", "lang": "ta", "text": "நேத்து ராத்திரியிலிருந்து ரொம்ப காய்ச்சல், இன்னைக்கு வர முடியாது.", "reason": "sick", "expected_checkin": null}
+{"id": "r37", "lang": "ta", "text": "வீட்டுல அவசரம், அப்பாவை ஆஸ்பத்திரிக்கு கூட்டிட்டு போகணும்.", "reason": "personal_emergency", "expected_checkin": null}
+{"id": "r38", "lang": "ta", "text": "இன்னைக்கு நான் லீவ், மேனேஜர் கிட்ட சொன்னேன் ஆனா விடுப்பு அப்ளை பண்ணல.", "reason": "leave_not_applied", "expected_checkin": null}
+{"id": "r39", "lang": "ta", "text": "இதைப் பத்தி போன்ல பேச விருப்பம் இல்லை.", "reason": "refused", "expected_checkin": null}
+{"id": "r40", "lang": "ta", "text": "Sir, I am at the site, attendance போட மறந்துட்டேன், பத்து நிமிஷத்துல போடறேன்.", "reason": "forgot_to_mark", "expected_checkin": "11:10"}
+{"id": "r41", "lang": "te", "text": "అవును, నేను ఆఫీసులోనే ఉన్నాను, పంచ్ చేయడం మర్చిపోయాను. ఇప్పుడే చేస్తాను.", "reason": "forgot_to_mark", "expected_checkin": "11:00"}
+{"id": "r42", "lang": "te", "text": "డిస్ట్రిబ్యూటర్ దగ్గర పేమెంట్ కోసం వచ్చాను, రెండు గంటలకల్లా వస్తాను.", "reason": "dealer_visit", "expected_checkin": "14:00"}
+{"id": "r43", "lang": "te", "text": "ఒక డీలర్ షాపులో స్టాక్ లెక్కపెడుతున్నాను, ఇంకో గంట పడుతుంది.", "reason": "dealer_visit", "expected_checkin": "12:00"}
+{"id": "r44", "lang": "te", "text": "రైలు ఆలస్యంగా వస్తోంది, పన్నెండున్నరకి చేరుకుంటాను.", "reason": "travelling", "expected_checkin": "12:30"}
+{"id": "r45", "lang": "te", "text": "బండి పంక్చర్ అయింది, అరగంటలో వస్తాను.", "reason": "travelling", "expected_checkin": "11:30"}
+{"id": "r46", "lang": "te", "text": "నిన్న రాత్రి నుంచి బాగా జ్వరం, ఈరోజు రాలేను.", "reason": "sick", "expected_checkin": null}
+{"id": "r47", "lang": "te", "text": "ఇంట్లో అత్యవసరం, నాన్నగారిని ఆసుపత్రికి తీసుకెళ్ళాలి.", "reason": "personal_emergency", "expected_checkin": null}
+{"id": "r48", "lang": "te", "text": "ఈరోజు నేను సెలవులో ఉన్నాను, మేనేజర్‌కి చెప్పాను కానీ పోర్టల్‌లో అప్లై చేయలేదు.", "reason": "leave_not_applied", "expected_checkin": null}
+{"id": "r49", "lang": "te", "text": "దీని గురించి ఫోన్‌లో మాట్లాడటం నాకు ఇష్టం లేదు.", "reason": "refused", "expected_checkin": null}
+{"id": "r50", "lang": "te", "text": "Sir, site లో ఉన్నాను, attendance వేయడం మర్చిపోయాను, పది నిమిషాల్లో వేస్తాను.", "reason": "forgot_to_mark", "expected_checkin": "11:10"}
+{"id": "r51", "lang": "ml", "text": "അതെ, ഞാൻ ഓഫീസിൽ തന്നെയുണ്ട്, പഞ്ച് ചെയ്യാൻ മറന്നുപോയി. ഇപ്പോൾ തന്നെ ചെയ്യാം.", "reason": "forgot_to_mark", "expected_checkin": "11:00"}
+{"id": "r52", "lang": "ml", "text": "ഡിസ്ട്രിബ്യൂട്ടറുടെ അടുത്ത് പേയ്മെന്റിന്റെ കാര്യത്തിന് വന്നതാണ്, രണ്ട് മണിക്ക് മുമ്പ് എത്തും.", "reason": "dealer_visit", "expected_checkin": "14:00"}
+{"id": "r53", "lang": "ml", "text": "ഒരു ഡീലറുടെ കടയിൽ സ്റ്റോക്ക് എണ്ണുകയാണ്, ഇനിയും ഒരു മണിക്കൂർ എടുക്കും.", "reason": "dealer_visit", "expected_checkin": "12:00"}
+{"id": "r54", "lang": "ml", "text": "ട്രെയിൻ വൈകിയാണ് ഓടുന്നത്, പന്ത്രണ്ടരയ്ക്ക് എത്തും.", "reason": "travelling", "expected_checkin": "12:30"}
+{"id": "r55", "lang": "ml", "text": "വണ്ടി പഞ്ചറായി, അരമണിക്കൂറിനുള്ളിൽ വരാം.", "reason": "travelling", "expected_checkin": "11:30"}
+{"id": "r56", "lang": "ml", "text": "ഇന്നലെ രാത്രി മുതൽ നല്ല പനിയാണ്, ഇന്ന് വരാൻ കഴിയില്ല.", "reason": "sick", "expected_checkin": null}
+{"id": "r57", "lang": "ml", "text": "വീട്ടിൽ ഒരു അത്യാവശ്യം, അച്ഛനെ ആശുപത്രിയിൽ കൊണ്ടുപോകണം.", "reason": "personal_emergency", "expected_checkin": null}
+{"id": "r58", "lang": "ml", "text": "ഇന്ന് എനിക്ക് ലീവാണ്, മാനേജറോട് പറഞ്ഞിരുന്നു പക്ഷേ പോർട്ടലിൽ അപേക്ഷിച്ചില്ല.", "reason": "leave_not_applied", "expected_checkin": null}
+{"id": "r59", "lang": "ml", "text": "ഇതിനെക്കുറിച്ച് ഫോണിൽ സംസാരിക്കാൻ താൽപ്പര്യമില്ല.", "reason": "refused", "expected_checkin": null}
+{"id": "r60", "lang": "ml", "text": "Sir, ഞാൻ സൈറ്റിലുണ്ട്, attendance ഇടാൻ മറന്നു, പത്ത് മിനിറ്റിൽ ഇടാം.", "reason": "forgot_to_mark", "expected_checkin": "11:10"}

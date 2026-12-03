@@ -72,8 +72,15 @@ App: http://localhost:8000 (API under `/api`, docs at `/docs`).
 - [x] Phase 5 — escalation & reporting agent + emails + reports
 - [x] Phase 6 — frontend pages and live graph
 - [x] Phase 7 — optional Twilio real-call path
-- [ ] Phase 8 — evaluation, README, Dockerfile, deployment guide, resume bullets
+- [x] Phase 8 — evaluation, README, Dockerfile, deployment guide, resume bullets
 
 ## Notes for the next session
 - Container used for development had no access to Groq / edge-tts endpoints; code paths for
   them are written against the installed SDKs and fall back cleanly when unreachable.
+- Still to measure with a Groq key + internet: `python eval/make_audio.py` then
+  `python eval/run_eval.py all` (WER per language, LLM reason/time accuracy, per-turn latency);
+  paste the new numbers into the README Results section.
+- Rule-based baseline on the held-out set is 63% reason / 22% time. Do not tune the rules on
+  `eval/replies.jsonl` (it is the test set); add new phrasings to the personas instead.
+- After deploying the Space, update the Live demo badge link in README.md.
+- Docker image verified locally (build + run + roster run). CI runs tests, eval and UI build.

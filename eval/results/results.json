@@ -1,0 +1,344 @@
+{
+ "understanding": {
+  "backend": "rules",
+  "model": "rules",
+  "per_language": {
+   "en": {
+    "n": 10,
+    "reason_acc": 0.7,
+    "time_acc": 0.333,
+    "no_false_time": 1.0,
+    "llm_ms_median": 0
+   },
+   "hi": {
+    "n": 10,
+    "reason_acc": 0.6,
+    "time_acc": 0.167,
+    "no_false_time": 1.0,
+    "llm_ms_median": 0
+   },
+   "mr": {
+    "n": 10,
+    "reason_acc": 0.6,
+    "time_acc": 0.167,
+    "no_false_time": 1.0,
+    "llm_ms_median": 0
+   },
+   "ta": {
+    "n": 10,
+    "reason_acc": 0.6,
+    "time_acc": 0.333,
+    "no_false_time": 1.0,
+    "llm_ms_median": 0
+   },
+   "te": {
+    "n": 10,
+    "reason_acc": 0.6,
+    "time_acc": 0.167,
+    "no_false_time": 1.0,
+    "llm_ms_median": 0
+   },
+   "ml": {
+    "n": 10,
+    "reason_acc": 0.7,
+    "time_acc": 0.167,
+    "no_false_time": 1.0,
+    "llm_ms_median": 0
+   },
+   "all": {
+    "n": 60,
+    "reason_acc": 0.633,
+    "time_acc": 0.222,
+    "no_false_time": 1.0,
+    "llm_ms_median": 0
+   }
+  },
+  "misses": [
+   {
+    "id": "r01",
+    "lang": "en",
+    "reason": "forgot_to_mark",
+    "pred_reason": "unknown",
+    "expected_checkin": "11:00",
+    "pred_time": null
+   },
+   {
+    "id": "r02",
+    "lang": "en",
+    "reason": "forgot_to_mark",
+    "pred_reason": "forgot_to_mark",
+    "expected_checkin": "11:10",
+    "pred_time": null
+   },
+   {
+    "id": "r03",
+    "lang": "en",
+    "reason": "dealer_visit",
+    "pred_reason": "unknown",
+    "expected_checkin": "13:00",
+    "pred_time": null
+   },
+   {
+    "id": "r10",
+    "lang": "en",
+    "reason": "travelling",
+    "pred_reason": "unknown",
+    "expected_checkin": "12:30",
+    "pred_time": null
+   },
+   {
+    "id": "r11",
+    "lang": "hi",
+    "reason": "forgot_to_mark",
+    "pred_reason": "travelling",
+    "expected_checkin": "11:00",
+    "pred_time": null
+   },
+   {
+    "id": "r12",
+    "lang": "hi",
+    "reason": "dealer_visit",
+    "pred_reason": "unknown",
+    "expected_checkin": "14:00",
+    "pred_time": null
+   },
+   {
+    "id": "r13",
+    "lang": "hi",
+    "reason": "dealer_visit",
+    "pred_reason": "dealer_visit",
+    "expected_checkin": "12:00",
+    "pred_time": null
+   },
+   {
+    "id": "r14",
+    "lang": "hi",
+    "reason": "travelling",
+    "pred_reason": "unknown",
+    "expected_checkin": "12:30",
+    "pred_time": null
+   },
+   {
+    "id": "r19",
+    "lang": "hi",
+    "reason": "refused",
+    "pred_reason": "other",
+    "expected_checkin": null,
+    "pred_time": null
+   },
+   {
+    "id": "r20",
+    "lang": "hi",
+    "reason": "forgot_to_mark",
+    "pred_reason": "forgot_to_mark",
+    "expected_checkin": "11:00",
+    "pred_time": null
+   },
+   {
+    "id": "r21",
+    "lang": "mr",
+    "reason": "forgot_to_mark",
+    "pred_reason": "unknown",
+    "expected_checkin": "11:00",
+    "pred_time": null
+   },
+   {
+    "id": "r22",
+    "lang": "mr",
+    "reason": "dealer_visit",
+    "pred_reason": "unknown",
+    "expected_checkin": "14:00",
+    "pred_time": null
+   },
+   {
+    "id": "r23",
+    "lang": "mr",
+    "reason": "dealer_visit",
+    "pred_reason": "dealer_visit",
+    "expected_checkin": "12:00",
+    "pred_time": null
+   },
+   {
+    "id": "r24",
+    "lang": "mr",
+    "reason": "travelling",
+    "pred_reason": "unknown",
+    "expected_checkin": "12:30",
+    "pred_time": null
+   },
+   {
+    "id": "r25",
+    "lang": "mr",
+    "reason": "travelling",
+    "pred_reason": "other",
+    "expected_checkin": "11:30",
+    "pred_time": "11:30"
+   },
+   {
+    "id": "r30",
+    "lang": "mr",
+    "reason": "forgot_to_mark",
+    "pred_reason": "forgot_to_mark",
+    "expected_checkin": "11:10",
+    "pred_time": null
+   },
+   {
+    "id": "r31",
+    "lang": "ta",
+    "reason": "forgot_to_mark",
+    "pred_reason": "forgot_to_mark",
+    "expected_checkin": "11:00",
+    "pred_time": null
+   },
+   {
+    "id": "r32",
+    "lang": "ta",
+    "reason": "dealer_visit",
+    "pred_reason": "unknown",
+    "expected_checkin": "14:00",
+    "pred_time": null
+   },
+   {
+    "id": "r34",
+    "lang": "ta",
+    "reason": "travelling",
+    "pred_reason": "unknown",
+    "expected_checkin": "12:30",
+    "pred_time": null
+   },
+   {
+    "id": "r35",
+    "lang": "ta",
+    "reason": "travelling",
+    "pred_reason": "other",
+    "expected_checkin": "11:30",
+    "pred_time": "11:30"
+   },
+   {
+    "id": "r39",
+    "lang": "ta",
+    "reason": "refused",
+    "pred_reason": "other",
+    "expected_checkin": null,
+    "pred_time": null
+   },
+   {
+    "id": "r40",
+    "lang": "ta",
+    "reason": "forgot_to_mark",
+    "pred_reason": "forgot_to_mark",
+    "expected_checkin": "11:10",
+    "pred_time": null
+   },
+   {
+    "id": "r41",
+    "lang": "te",
+    "reason": "forgot_to_mark",
+    "pred_reason": "forgot_to_mark",
+    "expected_checkin": "11:00",
+    "pred_time": null
+   },
+   {
+    "id": "r42",
+    "lang": "te",
+    "reason": "dealer_visit",
+    "pred_reason": "other",
+    "expected_checkin": "14:00",
+    "pred_time": "13:00"
+   },
+   {
+    "id": "r43",
+    "lang": "te",
+    "reason": "dealer_visit",
+    "pred_reason": "dealer_visit",
+    "expected_checkin": "12:00",
+    "pred_time": null
+   },
+   {
+    "id": "r44",
+    "lang": "te",
+    "reason": "travelling",
+    "pred_reason": "unknown",
+    "expected_checkin": "12:30",
+    "pred_time": null
+   },
+   {
+    "id": "r45",
+    "lang": "te",
+    "reason": "travelling",
+    "pred_reason": "other",
+    "expected_checkin": "11:30",
+    "pred_time": "11:30"
+   },
+   {
+    "id": "r49",
+    "lang": "te",
+    "reason": "refused",
+    "pred_reason": "other",
+    "expected_checkin": null,
+    "pred_time": null
+   },
+   {
+    "id": "r50",
+    "lang": "te",
+    "reason": "forgot_to_mark",
+    "pred_reason": "forgot_to_mark",
+    "expected_checkin": "11:10",
+    "pred_time": null
+   },
+   {
+    "id": "r51",
+    "lang": "ml",
+    "reason": "forgot_to_mark",
+    "pred_reason": "forgot_to_mark",
+    "expected_checkin": "11:00",
+    "pred_time": null
+   },
+   {
+    "id": "r52",
+    "lang": "ml",
+    "reason": "dealer_visit",
+    "pred_reason": "unknown",
+    "expected_checkin": "14:00",
+    "pred_time": null
+   },
+   {
+    "id": "r54",
+    "lang": "ml",
+    "reason": "travelling",
+    "pred_reason": "unknown",
+    "expected_checkin": "12:30",
+    "pred_time": null
+   },
+   {
+    "id": "r55",
+    "lang": "ml",
+    "reason": "travelling",
+    "pred_reason": "unknown",
+    "expected_checkin": "11:30",
+    "pred_time": null
+   },
+   {
+    "id": "r60",
+    "lang": "ml",
+    "reason": "forgot_to_mark",
+    "pred_reason": "forgot_to_mark",
+    "expected_checkin": "11:10",
+    "pred_time": null
+   }
+  ]
+ },
+ "stress": {
+  "concurrency": 12,
+  "seconds": 9.8,
+  "people_called": 174,
+  "calls_made": 198,
+  "retries": 24,
+  "reached": 171,
+  "escalations": 114,
+  "on_leave_today": 6,
+  "called_while_on_leave": 0,
+  "reason_accuracy_vs_persona_truth": 1.0,
+  "note": "Simulated personas, no audio, 0 ms artificial delays; measures orchestration, not speech."
+ }
+}

@@ -92,7 +92,7 @@ export default function Simulator({ cfg }) {
         case 'agent':
           setPhase('agent')
           setTurns((t) => [...t, { speaker: 'agent', language: ev.lang, text: ev.text, text_en: ev.text_en }])
-          if (ev.tts_ms) setTiming((x) => ({ ...x, tts: ev.tts_ms }))
+          if (ev.audio && ev.tts_ms) setTiming((x) => ({ ...x, tts: ev.tts_ms }))
           if (ev.audio) play(ev.audio, ev.mime)
           break
         case 'listening': setPhase('listening'); break

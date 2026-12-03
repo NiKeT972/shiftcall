@@ -1,0 +1,30 @@
+# Pushes the repo to a Hugging Face Space (Docker SDK) on every push to main.
+# Set up once (see docs/DEPLOY.md): repository secret HF_TOKEN (write token) and
+# repository variable HF_SPACE (e.g. your-username/shiftcall). Without them this job is skipped.
+name: Deploy to Hugging Face Space
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: ${{ vars.HF_SPACE != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Push to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          # The Space needs its own README front matter (sdk: docker, port 7860)
+          cp deploy/huggingface/README.md README.md
+          git config user.name "deploy-bot"
+          git config user.email "deploy-bot@users.noreply.github.com"
+          git checkout --orphan space
+          git add -A
+          git commit -q -m "Deploy ${GITHUB_SHA::7}"
+          git push --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" space:main
