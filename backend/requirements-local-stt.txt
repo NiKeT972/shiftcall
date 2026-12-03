@@ -1,0 +1,2 @@
+# Optional: offline speech-to-text on CPU (STT_ENGINE=local). ~500 MB download for the "small" model.
+faster-whisper==1.2.1
