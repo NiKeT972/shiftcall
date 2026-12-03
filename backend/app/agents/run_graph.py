@@ -75,17 +75,25 @@ def _staff_payload(staff_id: str) -> tuple[dict, bool]:
         return {"id": st.id, "name": st.name, "language": st.language, "persona": st.persona}, pending
 
 
-def make_channel(mode: str, staff: dict, attempt: int, pending_leave: bool):
-    if mode == "twilio":
-        from ..voice.twilio_calls import TwilioChannel
-        return TwilioChannel(staff)
+_phone_calls: dict[str, int] = {}
+
+
+def make_channel(mode: str, staff: dict, attempt: int, pending_leave: bool, run_id: str = ""):
+    """Text persona by default. In twilio mode the first TWILIO_MAX_CALLS_PER_RUN calls of a run ring your
+    own verified phone; the rest stay in text mode so one test phone is not rung by every call."""
+    if mode == "twilio" and settings.twilio_configured:
+        used = _phone_calls.get(run_id, 0)
+        if used < settings.twilio_max_calls_per_run:
+            _phone_calls[run_id] = used + 1
+            from ..voice.twilio_calls import TwilioChannel
+            return TwilioChannel(staff)
     from .channels import TextPersonaChannel
     return TextPersonaChannel(staff, now_ist(), attempt=attempt, pending_leave=pending_leave, seed=settings.data_seed)
 
 
 async def _place_call(run_id: str, item: dict, attempt: int) -> dict:
     staff, pending = _staff_payload(item["staff_id"])
-    ch = make_channel(item.get("mode", "text"), staff, attempt, pending)
+    ch = make_channel(item.get("mode", "text"), staff, attempt, pending, run_id)
     t0 = time.perf_counter()
     try:
         res = await run_call(item["call_id"], staff, ch, notify=lambda ev: _emit(run_id, ev))
@@ -272,3 +280,4 @@ async def execute(run_id: str, day: date, as_of: datetime, mode: str, force_all:
                                     "mode": mode, "force_all": force_all, "results": [], "retry_results": []}, cfg)
     finally:
         _progress.pop(run_id, None)
+        _phone_calls.pop(run_id, None)

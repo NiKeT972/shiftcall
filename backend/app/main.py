@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import api_crm, api_ops, api_runs, jobs
 from .mail.mailer import start_local_smtp, stop_local_smtp
-from .voice import simulator
+from .voice import simulator, twilio_calls
 from .agents.checkpoint import close_checkpointer, get_checkpointer
 from .config import settings
 from .crm.seed import ensure_attendance, seed_database
@@ -45,6 +45,7 @@ app.include_router(api_crm.router)
 app.include_router(api_runs.router)
 app.include_router(api_ops.router)
 app.include_router(simulator.router)
+app.include_router(twilio_calls.router)
 
 
 # ----------------------------------------------------------------------------- built React UI
