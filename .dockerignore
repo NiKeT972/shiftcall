@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+!.env.example
+_reference
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+frontend/dist
+backend/var
+data/generated
+eval/audio
+*.db
+*.sqlite*

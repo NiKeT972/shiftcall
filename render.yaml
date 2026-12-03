@@ -1,0 +1,13 @@
+# Render fallback (free web service, Docker). Render sets $PORT; the Dockerfile honours it.
+services:
+  - type: web
+    name: shiftcall
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
