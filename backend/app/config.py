@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     reseed_on_start: bool = False
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000"
     frontend_dist: Path = REPO_DIR / "frontend" / "dist"
+    var_dir_path: str = ""  # VAR_DIR_PATH: where reports, outbox and audio go (default backend/var)
 
     # --- schedule --------------------------------------------------------------------------
     enable_scheduler: bool = True
@@ -103,7 +104,7 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------------------------------
     @property
     def var_dir(self) -> Path:
-        d = BACKEND_DIR / "var"
+        d = Path(self.var_dir_path) if self.var_dir_path else BACKEND_DIR / "var"
         d.mkdir(parents=True, exist_ok=True)
         return d
 

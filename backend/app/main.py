@@ -7,7 +7,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import api_crm, api_runs, jobs
+from . import api_crm, api_ops, api_runs, jobs
+from .mail.mailer import start_local_smtp, stop_local_smtp
 from .voice import simulator
 from .agents.checkpoint import close_checkpointer, get_checkpointer
 from .config import settings
@@ -30,7 +31,9 @@ async def lifespan(app: FastAPI):
         log.info("Scheduler on: %s", describe(sch))
     app.state.scheduler = sch
     await get_checkpointer()
+    start_local_smtp()
     yield
+    stop_local_smtp()
     if sch:
         sch.shutdown(wait=False)
     await close_checkpointer()
@@ -40,4 +43,5 @@ app = FastAPI(title="ShiftCall", version="0.1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_list, allow_methods=["*"], allow_headers=["*"])
 app.include_router(api_crm.router)
 app.include_router(api_runs.router)
+app.include_router(api_ops.router)
 app.include_router(simulator.router)

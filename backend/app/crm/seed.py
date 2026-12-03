@@ -50,6 +50,7 @@ def seed_database(seed: int | None = None, today: date | None = None, force: boo
         s.add_all(db.Leave(**lv) for lv in g.leaves)
         s.add_all(db.Holiday(**h) for h in g.holidays)
     n = ensure_attendance(today, seed=seed, start=today - timedelta(days=HISTORY_DAYS))
+    backfill_call_history(today, seed=seed)
     log.info("Seeded %d staff, %d managers, %d leave spells, %d attendance rows",
              len(g.staff), len(g.managers), len(g.leaves), n)
     return {"seeded": True, "staff": len(g.staff), "managers": len(g.managers), "attendance_rows": n}
@@ -94,3 +95,49 @@ def reset_today(today: date | None = None) -> None:
             s.execute(delete(db.Turn).where(db.Turn.call_id.in_(call_ids)))
         s.execute(delete(db.Escalation).where(db.Escalation.day == today))
         s.execute(delete(db.Call).where(db.Call.call_date == today))
+
+
+def backfill_call_history(today: date | None = None, seed: int | None = None) -> int:
+    """Simulated past call outcomes for days before today, so weekly/monthly trends have data.
+
+    For each past working day, everyone who hadn't checked in by the roster time gets one call
+    record with a reason drawn from their persona (no transcript). Marked meta.backfilled = true.
+    """
+    import random
+    from uuid import uuid4
+
+    from ..agents.schemas import NEEDS_TIME, REASON_LABELS
+    from ..timeutil import at_ist, naive_ist
+
+    seed = settings.data_seed if seed is None else seed
+    today = today or today_ist()
+    added = 0
+    with db.session_scope() as s:
+        if s.scalar(select(func.count()).select_from(db.Call).where(db.Call.call_date < today)):
+            return 0
+        staff = {st.id: st for st in s.scalars(select(db.Staff))}
+        cutoff = settings.roster_time
+        for sid, day, t in s.execute(select(db.Attendance.staff_id, db.Attendance.day, db.Attendance.checkin_at)
+                                     .where(db.Attendance.day < today)):
+            if t is not None and t.time() <= cutoff:
+                continue
+            st = staff[sid]
+            r = random.Random(f"{seed}|hist|{sid}|{day.isoformat()}")
+            p = st.persona
+            if r.random() > p["answer_rate"] ** 2:  # unanswered twice
+                status, reason, exp = r.choice(["no_answer", "voicemail"]), "no_answer", None
+            else:
+                keys = list(p["reasons"])
+                reason = r.choices(keys, weights=[p["reasons"][k] for k in keys])[0]
+                status = "done"
+                exp = f"{r.choice([11, 12, 12, 13, 14]):02d}:{r.choice(['00', '30'])}" if reason in NEEDS_TIME else None
+            when = naive_ist(at_ist(day, cutoff))
+            s.add(db.Call(id=f"h-{uuid4().hex[:12]}", staff_id=sid, call_date=day, attempt=1, source="text",
+                          dedupe_key=f"{sid}:{day.isoformat()}:1", status=status, language=st.language,
+                          started_at=when, ended_at=when, reason=reason, expected_checkin=exp,
+                          confidence=0.9 if status == "done" else 1.0,
+                          summary_en=REASON_LABELS[reason] + (f"; expects to check in by {exp}." if exp else "."),
+                          meta={"backfilled": True}))
+            added += 1
+    log.info("Backfilled %d past call outcomes", added)
+    return added

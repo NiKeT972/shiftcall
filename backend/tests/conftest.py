@@ -33,6 +33,7 @@ for k, v in {"groq_api_key": "", "llm_force_rules": True, "tts_engine": "none", 
 def _database(tmp_path_factory):
     path = tmp_path_factory.mktemp("db") / "test.db"
     settings.checkpoint_db = str(tmp_path_factory.mktemp("ck") / "checkpoints.db")
+    settings.var_dir_path = str(tmp_path_factory.mktemp("var"))
     db.configure(f"sqlite:///{path.as_posix()}")
     timeutil.set_now(NOW)
     from app.crm.seed import seed_database
