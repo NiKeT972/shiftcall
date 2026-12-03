@@ -3,19 +3,20 @@ from __future__ import annotations
 
 import logging
 
-from . import db
-from .agents.roster import build_roster, default_as_of
 from .crm.seed import ensure_attendance
-from .timeutil import today_ist
 
 log = logging.getLogger("shiftcall.jobs")
 
 
 async def roster_job() -> None:
-    day = today_ist()
-    with db.session_scope() as s:
-        r = build_roster(s, day, default_as_of(day))
-    log.info("11:00 roster check: %s", r.summary()["counts"])
+    """11:00 IST: start the daily run (roster -> calls -> escalations -> alerts)."""
+    from . import runs
+    ensure_attendance()
+    try:
+        rid = runs.start_run(kind="scheduled")
+        log.info("Scheduled roster run started: %s", rid)
+    except runs.RunBusy as e:
+        log.warning("Scheduled run skipped: %s", e)
 
 
 async def daily_job() -> None:
