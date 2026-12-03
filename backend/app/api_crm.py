@@ -71,3 +71,14 @@ def staff_one(staff_id: str):
         if not st:
             raise HTTPException(404, "No such staff member")
         return {**staff_row(st), "persona": st.persona}
+
+
+@router.get("/roster/today")
+def roster_today(force_all: bool = False):
+    """Preview of the roster agent's decision right now (does not call anyone)."""
+    from .agents.roster import build_roster, default_as_of
+    from .timeutil import today_ist
+
+    day = today_ist()
+    with db.session_scope() as s:
+        return build_roster(s, day, default_as_of(day), force_all=force_all).summary()
