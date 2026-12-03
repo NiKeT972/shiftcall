@@ -1,7 +1,7 @@
 @echo off
 REM ShiftCall one-command start for Windows.   run.bat        (start the app)
 REM                                            run.bat test   (run the test suite)
-REM Needs Python 3.11+ (python.org, "Add to PATH" ticked) and Node.js 18+ for the web UI build.
+REM Needs Python 3.11+ (python.org, "Add to PATH" ticked) and Node.js 20.19+ for the web UI build.
 setlocal
 set "ROOT=%~dp0"
 cd /d "%ROOT%backend"
@@ -34,7 +34,7 @@ if /i "%~1"=="test" (
 if exist "%ROOT%frontend\package.json" if not exist "%ROOT%frontend\dist\index.html" (
   where npm >nul 2>&1
   if errorlevel 1 (
-    echo [ShiftCall] Node.js not found: the API will run, but install Node 18+ to build the web UI.
+    echo [ShiftCall] Node.js not found: the API will run, but install Node 20.19+ to build the web UI.
   ) else (
     echo [ShiftCall] Building the web UI...
     pushd "%ROOT%frontend"

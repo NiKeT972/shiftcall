@@ -45,3 +45,30 @@ app.include_router(api_crm.router)
 app.include_router(api_runs.router)
 app.include_router(api_ops.router)
 app.include_router(simulator.router)
+
+
+# ----------------------------------------------------------------------------- built React UI
+# `npm run build` writes frontend/dist; when it exists the API serves it, so one process runs everything.
+def _mount_frontend() -> None:
+    from fastapi import HTTPException
+    from fastapi.responses import FileResponse
+    from fastapi.staticfiles import StaticFiles
+
+    dist = settings.frontend_dist
+    if not (dist / "index.html").exists():
+        log.info("No built UI at %s (run `npm run build` in frontend/ or use the Vite dev server)", dist)
+        return
+    if (dist / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        if path.startswith(("api/", "ws/")):
+            raise HTTPException(404)
+        f = (dist / path).resolve()
+        if path and f.is_file() and f.is_relative_to(dist.resolve()):
+            return FileResponse(f)
+        return FileResponse(dist / "index.html")
+
+
+_mount_frontend()
