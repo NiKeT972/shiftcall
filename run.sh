@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ShiftCall one-command start for macOS / Linux.   ./run.sh        (start the app)
 #                                                  ./run.sh test   (run the test suite)
-# Needs Python 3.11+ and, for the web UI build, Node.js 18+.
+# Needs Python 3.11+ and, for the web UI build, Node.js 20.19+.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT/backend"
@@ -36,7 +36,7 @@ if [ -f "$ROOT/frontend/package.json" ] && [ ! -f "$ROOT/frontend/dist/index.htm
     echo "[ShiftCall] Building the web UI..."
     (cd "$ROOT/frontend" && npm ci && npm run build)
   else
-    echo "[ShiftCall] Node.js not found: the API will run, but install Node 18+ to build the web UI."
+    echo "[ShiftCall] Node.js not found: the API will run, but install Node 20.19+ to build the web UI."
   fi
 fi
 

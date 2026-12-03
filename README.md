@@ -16,7 +16,7 @@ summaries go out as Excel + PDF.
 |---|---|
 | double-click `run.bat` | `./run.sh` |
 
-Needs Python 3.11+ (and Node.js 18+ for the web UI). The first run creates a virtual
+Needs Python 3.11+ (and Node.js 20.19+ for the web UI). The first run creates a virtual
 environment, installs pinned packages, copies `.env.example` to `.env`, seeds the synthetic CRM
 and opens http://localhost:8000. No API keys are needed for demo mode.
 
