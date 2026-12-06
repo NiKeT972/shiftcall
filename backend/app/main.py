@@ -1,4 +1,4 @@
-"""ShiftCall API (FastAPI). Routers are added phase by phase; see CLAUDE.md for the plan."""
+"""ShiftCall API (FastAPI). Routers are added phase by phase."""
 from __future__ import annotations
 
 import logging
