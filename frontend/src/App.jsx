@@ -64,7 +64,7 @@ export default function App() {
           <Route path="/simulator" element={<Simulator cfg={cfg} />} />
           <Route path="/calls" element={<Calls />} />
           <Route path="/escalations" element={<Escalations />} />
-          <Route path="/reports" element={<Reports />} />
+          <Route path="/reports" element={<Reports cfg={cfg} />} />
           <Route path="/outbox" element={<Outbox />} />
           <Route path="/about" element={<About cfg={cfg} />} />
           <Route path="*" element={<Today cfg={cfg} />} />

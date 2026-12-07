@@ -7,9 +7,14 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency: deploy-hugging-face
+
 jobs:
   deploy:
-    if: ${{ vars.HF_SPACE != '' }}
+    if: ${{ github.ref == 'refs/heads/main' && vars.HF_SPACE != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,11 +25,21 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_SPACE: ${{ vars.HF_SPACE }}
         run: |
-          # The Space needs its own README front matter (sdk: docker, port 7860)
-          cp deploy/huggingface/README.md README.md
-          git config user.name "deploy-bot"
-          git config user.email "deploy-bot@users.noreply.github.com"
-          git checkout --orphan space
-          git add -A
-          git commit -q -m "Deploy ${GITHUB_SHA::7}"
-          git push --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" space:main
+          : "${HF_TOKEN:?Configure the HF_TOKEN repository secret}"
+          space_dir="$RUNNER_TEMP/shiftcall-space"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://huggingface.co/.extraheader
+          export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf '%s:%s' "${HF_SPACE%%/*}" "$HF_TOKEN" | base64 -w0)"
+          git clone --branch main "https://huggingface.co/spaces/${HF_SPACE}" "$space_dir"
+
+          # Refresh the runtime files while retaining the Space's Git history and metadata.
+          git -C "$space_dir" rm -r --ignore-unmatch -- Dockerfile .dockerignore backend config frontend
+          git archive HEAD Dockerfile .dockerignore backend config frontend | tar -x -C "$space_dir"
+          cp deploy/huggingface/README.md "$space_dir/README.md"
+          git -C "$space_dir" add -- Dockerfile .dockerignore backend config frontend README.md
+          if git -C "$space_dir" diff --cached --quiet; then
+            exit 0
+          fi
+          git -C "$space_dir" -c user.name=deploy-bot -c user.email=deploy-bot@users.noreply.github.com \
+            commit -m "Deploy ${GITHUB_SHA::7}"
+          git -C "$space_dir" push origin main

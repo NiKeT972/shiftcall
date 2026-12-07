@@ -25,6 +25,7 @@ def twilio_on(monkeypatch):
                  "public_base_url": "https://demo.invalid"}.items():
         monkeypatch.setattr(settings, k, v)
     sent = []
+    dialed = asyncio.Queue()
 
     class Resp:
         def json(self):
@@ -32,6 +33,8 @@ def twilio_on(monkeypatch):
 
     async def fake_rest(method, path, data=None):
         sent.append((method, path, data))
+        if path == "/Calls.json":
+            dialed.put_nowait((method, path, data))
         return Resp()
 
     async def fake_download(url):
@@ -48,7 +51,7 @@ def twilio_on(monkeypatch):
     monkeypatch.setattr(tw, "_rest", fake_rest)
     monkeypatch.setattr(tw, "_download", fake_download)
     monkeypatch.setattr(tw, "get_stt", lambda: FakeSTT())
-    return sent
+    return sent, dialed
 
 
 def test_signature_check():
@@ -70,6 +73,7 @@ async def _make_channel():
 
 
 async def test_full_phone_call(twilio_on, clean_today):
+    sent, dialed = twilio_on
     cid = f"tw-{uuid4().hex[:8]}"
     with db.session_scope() as s:
         st = s.get(db.Staff, "FS001")
@@ -77,10 +81,8 @@ async def test_full_phone_call(twilio_on, clean_today):
         staff = {"id": st.id, "name": st.name, "language": "en"}
     ch = tw.TwilioChannel(staff)
     task = asyncio.create_task(run_call(cid, staff, ch))
-    await asyncio.sleep(0.05)
-
     # the call goes to the verified test number only, with answering-machine detection
-    method, path, data = twilio_on[0]
+    method, path, data = await asyncio.wait_for(dialed.get(), timeout=10)
     assert (method, path) == ("POST", "/Calls.json")
     assert data["To"] == TEST_TO and data["MachineDetection"] == "Enable"
     assert data["Url"] == f"https://demo.invalid/twilio/voice/{ch.key}"
@@ -96,22 +98,23 @@ async def test_full_phone_call(twilio_on, clean_today):
 
     assert res["status"] == "done"
     assert res["outcome"]["reason"] == "dealer_visit" and res["outcome"]["expected_checkin"] == "13:00"
-    assert ("DELETE", "/Recordings/RE1.json", None) in twilio_on  # recordings are deleted after use
+    assert ("DELETE", "/Recordings/RE1.json", None) in sent  # recordings are deleted after use
     with db.session_scope() as s:
         assert s.get(db.Call, cid).status == "done"
 
 
 async def test_machine_and_no_answer(twilio_on):
+    _, dialed = twilio_on
     staff = {"id": "FS002", "name": "x", "language": "en"}
     ch = tw.TwilioChannel(staff)
     d = asyncio.create_task(ch.dial())
-    await asyncio.sleep(0.01)
+    await asyncio.wait_for(dialed.get(), timeout=10)
     await tw.on_voice(ch.key, {"AnsweredBy": "machine_end_beep"})
     assert await d == "voicemail"
 
     ch2 = tw.TwilioChannel(staff)
     d2 = asyncio.create_task(ch2.dial())
-    await asyncio.sleep(0.01)
+    await asyncio.wait_for(dialed.get(), timeout=10)
     await tw.on_status(ch2.key, {"CallStatus": "no-answer"})
     assert await d2 == "no_answer"
     assert ch2.key not in tw.SESSIONS  # cleaned up

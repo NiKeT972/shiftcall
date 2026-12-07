@@ -3,7 +3,7 @@
 **A multilingual voice agent that phones field staff who haven't marked attendance, finds out why, and tells the right manager.**
 
 [![CI](https://github.com/NiKeT972/shiftcall/actions/workflows/ci.yml/badge.svg)](https://github.com/NiKeT972/shiftcall/actions/workflows/ci.yml)
-[![Live demo](https://img.shields.io/badge/live%20demo-Hugging%20Face%20Space-0b2545)](docs/DEPLOY.md)
+[![Live demo](https://img.shields.io/badge/live%20demo-Render-0b2545)](https://shiftcall-zhhw.onrender.com)
 ![Languages](https://img.shields.io/badge/languages-hi%20·%20ta%20·%20te%20·%20ml%20·%20mr%20·%20en-3e7cb1)
 
 Every working day at 11:00 IST, ShiftCall reads the roster of a fictional company (Aqualine Industries:
@@ -154,8 +154,8 @@ One Docker image serves the API and the UI. Click-by-click guide: [docs/DEPLOY.m
   for production; it sits behind one small interface (`voice/tts.py`) so a paid TTS can replace it.
 - **Speech accuracy on noisy Indian phone audio is the hardest part** and is not yet measured here (see Results).
 - The rule-based fallback understands common phrasings only; the LLM is needed for real conversations.
-- The free Hugging Face Space sleeps when idle, so the 11:00 schedule only fires while it is awake;
-  SQLite data on a free Space resets on restart.
+- The hosted Docker demo uses manual runs and can sleep when idle. SQLite demo data resets on
+  restart. The 11:00 IST schedule is enabled by default when running locally.
 - Single process: the scheduler and calls run inside the web server. A real deployment would move
   calls to a worker queue and use Postgres.
 

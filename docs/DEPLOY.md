@@ -4,7 +4,10 @@ One Docker image (the repo's `Dockerfile`) contains the API and the built web UI
 host is a **Hugging Face Space**; **Render** is the fallback. If you want the UI on **Vercel**, point it
 at either backend.
 
-Total time: about 15 minutes, all free tiers.
+The Docker image defaults to manual runs, simulated calls, local Outbox mail, and no stored audio.
+The one-command local setup still enables the IST scheduler by default.
+
+The [public demo](https://shiftcall-zhhw.onrender.com) uses the Render fallback below.
 
 ---
 
@@ -24,19 +27,20 @@ In the Space: **Settings** → **Variables and secrets** → **New secret**:
 |---|---|
 | `GROQ_API_KEY` | your key from console.groq.com → API Keys (enables speech + LLM) |
 
-Without it the demo still works in text mode with the rule-based extractor. Do **not** add SMTP or
-Twilio secrets to a public demo unless you set `MAIL_REDIRECT_TO` to your own address.
+Without it the demo still works in text mode with the rule-based extractor. Keep `CALL_MODE=text`,
+`MAIL_MODE=local`, and `TWILIO_ENABLED=false` for the public demo.
 
 ### 3. Let GitHub deploy it on every push
 1. On huggingface.co: avatar → **Settings** → **Access Tokens** → **Create new token** →
    type **Write** → name `github-deploy` → **Create** → copy it.
+   Use a fine-grained token with write access to this Space if available.
 2. On GitHub, open this repository → **Settings** → **Secrets and variables** → **Actions**.
 3. Tab **Secrets** → **New repository secret** → name `HF_TOKEN`, paste the token → **Add secret**.
 4. Tab **Variables** → **New repository variable** → name `HF_SPACE`, value `<your-hf-username>/shiftcall` → **Add variable**.
 5. **Actions** tab → **Deploy to Hugging Face Space** → **Run workflow** (or just push to `main`).
 
-The workflow pushes the repo to the Space with a Space-specific README
-(`deploy/huggingface/README.md`, which declares `sdk: docker` and `app_port: 7860`).
+The workflow commits the Docker runtime files and the Space-specific README to the existing `main`
+branch of the Space. Its deploy commits retain the Space's history.
 
 ### 4. Watch it build
 Back in the Space, the **Logs** tab shows the Docker build (about 3–5 minutes the first time).
@@ -46,8 +50,8 @@ When it says *Running*, open `https://<your-hf-username>-shiftcall.hf.space`.
 Edit the **Live demo** badge link at the top of `README.md` to your Space URL and push.
 
 **Notes**
-- Free Spaces sleep after a period without visitors; the first visit wakes it (about 30 s). The
-  11:00 IST schedule only fires while the Space is awake, so use **Run roster check now** for demos.
+- Free Spaces sleep after a period without visitors. The first visit wakes the service. Use
+  **Run roster check now** to seed the current day's attendance and start the demo.
 - The SQLite database lives inside the container and is re-seeded when the Space restarts.
 - Microphone access in the simulator needs HTTPS, which `*.hf.space` provides.
 
@@ -96,6 +100,12 @@ Open http://localhost:7860.
 ## Checklist after deploying
 - [ ] `/api/health` returns `{"ok": true, ...}`
 - [ ] Today page: **Run roster check now** animates the graph and fills the call queue
+- [ ] Run it again without resetting. It should place zero duplicate calls. On a working day,
+      verify the first run skipped approved leave, weekly offs, and completed check-ins.
+- [ ] In Calls and Escalations, match a retry to its first unanswered attempt. If it remains
+      unreachable, confirm its Branch Manager received the captured alert in Outbox.
 - [ ] About page shows which parts are live and which are simulated
-- [ ] Call simulator: a typed reply produces a structured outcome
+- [ ] Open the hosted Call simulator and confirm that a typed reply produces a structured outcome
+      via the deployed WebSocket
+- [ ] Build and download a daily, weekly, and monthly report. Open both the Excel and PDF files.
 - [ ] With `GROQ_API_KEY`: **Speak** works and the transcript shows an English translation
