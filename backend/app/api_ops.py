@@ -121,7 +121,12 @@ def build_one(kind: str = "daily", manager_id: Optional[int] = None):
         role = {"daily": "BM", "weekly": "ZM", "monthly": "HR"}.get(kind)
         if not role:
             raise HTTPException(422, "kind must be daily, weekly or monthly")
-        mid = manager_id or s.scalars(select(db.Manager.id).where(db.Manager.role == role)).first()
+        managers = select(db.Manager.id).where(db.Manager.role == role).order_by(db.Manager.id)
+        if manager_id is not None:
+            managers = managers.where(db.Manager.id == manager_id)
+        mid = s.scalars(managers.limit(1)).first()
+        if mid is None:
+            raise HTTPException(404, f"No {role} manager found for this report")
     r = build_report(kind, mid)
     return {"files": r["files"], "scope": r["scope_label"], "kpis": r["metrics"]["kpis"]}
 

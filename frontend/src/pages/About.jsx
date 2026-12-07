@@ -57,7 +57,7 @@ FastAPI · LangGraph · SQLAlchemy (SQLite / Postgres) · React + React Flow · 
         <div className="card-h">What is real and what is simulated right now</div>
         <table className="w-full"><tbody>
           <Row name="Company, staff, attendance" real={false} how="Synthetic CRM: 180 fictional staff in 12 branches with 90 days of history (fixed seed). Phone numbers are not real." />
-          <Row name="Scheduled calling" real={cfg?.scheduler} how={`Roster check at ${cfg?.roster_time || '11:00'} IST, Mon–Sat, retry after 15 min.`} />
+          <Row name="Scheduled calling" real={cfg?.scheduler} how={cfg?.scheduler ? `Roster check at ${cfg.roster_time} IST, Mon–Sat.` : 'Use Run roster check now on the Today page.'} />
           <Row name="Phone calls" real={!!cfg?.twilio} how={cfg?.twilio ? 'Twilio is on: “Call my phone” dials your verified number.' : 'Text mode: each staff member is a persona that replies like a real person (code-switching, vague times, voicemail).'} />
           <Row name="Understanding replies" real={cfg?.llm === 'groq'} how={cfg?.llm === 'groq' ? `Groq ${cfg.llm_model}, JSON mode, validated with Pydantic.` : 'Rule-based multilingual extractor (add GROQ_API_KEY to use the LLM).'} />
           <Row name="Speech-to-text" real={cfg?.stt && cfg.stt !== 'none'} how={cfg?.stt === 'none' ? 'Off: type replies in the simulator. Add GROQ_API_KEY or STT_ENGINE=local.' : `Whisper (${cfg?.stt}).`} />

@@ -154,8 +154,8 @@ One Docker image serves the API and the UI. Click-by-click guide: [docs/DEPLOY.m
   for production; it sits behind one small interface (`voice/tts.py`) so a paid TTS can replace it.
 - **Speech accuracy on noisy Indian phone audio is the hardest part** and is not yet measured here (see Results).
 - The rule-based fallback understands common phrasings only; the LLM is needed for real conversations.
-- The free Hugging Face Space sleeps when idle, so the 11:00 schedule only fires while it is awake;
-  SQLite data on a free Space resets on restart.
+- The hosted Docker demo uses manual runs and can sleep when idle. SQLite demo data resets on
+  restart. The 11:00 IST schedule is enabled by default when running locally.
 - Single process: the scheduler and calls run inside the web server. A real deployment would move
   calls to a worker queue and use Postgres.
 

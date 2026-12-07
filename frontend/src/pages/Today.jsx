@@ -100,10 +100,11 @@ export default function Today({ cfg }) {
   const finished = rows.filter((r) => !['queued', 'ringing', 'talking'].includes(r.status)).length
   const c = roster?.counts
   const running = run?.status === 'running'
+  const schedule = cfg?.scheduler ? `roster check at ${cfg.roster_time} IST (Mon–Sat)` : 'manual roster check'
 
   return (
     <div>
-      <PageHeader title="Today" subtitle={`${roster?.day || ''} · roster check at ${cfg?.roster_time || '11:00'} IST (Mon–Sat), retries once after 15 minutes`}>
+      <PageHeader title="Today" subtitle={`${roster?.day || ''} · ${schedule} · retries once${cfg?.call_mode === 'twilio' ? ' after 15 minutes' : ' with a short simulation delay'}`}>
         <button className="btn-ghost" disabled={busy || running} onClick={() => start({ reset_today: true })} title="Forget today's calls and call everyone who still hasn't checked in">
           <RotateCcw size={15} /> Reset &amp; run again
         </button>

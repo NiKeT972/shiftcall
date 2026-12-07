@@ -7,7 +7,7 @@ import { Empty, ErrorNote, PageHeader, Stat } from '../components/ui'
 const KINDS = [['daily', 'Today'], ['weekly', 'Last week'], ['monthly', 'Last month'], ['last30', 'Last 30 days']]
 const AUDIENCE = { daily: 'each Branch Manager at 1 PM', weekly: 'each Zonal Manager on Monday', monthly: 'HR on the 1st' }
 
-export default function Reports() {
+export default function Reports({ cfg }) {
   const [kind, setKind] = useState('last30')
   const [m, setM] = useState(null)
   const [files, setFiles] = useState([])
@@ -97,7 +97,9 @@ export default function Reports() {
         <div className="card">
           <div className="card-h">Excel + PDF summaries</div>
           <div className="space-y-2 border-b border-slate-100 p-4">
-            <p className="text-xs text-slate-500">Scheduled automatically: daily to {AUDIENCE.daily}, weekly to {AUDIENCE.weekly}, monthly to {AUDIENCE.monthly}.</p>
+            <p className="text-xs text-slate-500">{cfg?.scheduler
+              ? `Scheduled automatically: daily to ${AUDIENCE.daily}, weekly to ${AUDIENCE.weekly}, monthly to ${AUDIENCE.monthly}.`
+              : 'Build or send summaries manually in this demo.'}</p>
             <div className="flex flex-wrap gap-2">
               <button className="btn-ghost" disabled={busy} onClick={() => act(() => api(`/api/reports/build?kind=${sendKind}`, { method: 'POST' }), (r) => `Built ${r.files.join(', ')}`)}>
                 <Download size={14} /> Build {sendKind}

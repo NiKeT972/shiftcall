@@ -15,7 +15,7 @@ from . import db, runs
 from .agents.events import BUS
 from .agents.run_graph import topology
 from .agents.schemas import REASON_LABELS
-from .crm.seed import reset_today
+from .crm.seed import ensure_attendance, reset_today
 from .timeutil import today_ist
 
 router = APIRouter(prefix="/api")
@@ -33,12 +33,14 @@ def graph():
 
 @router.post("/runs")
 async def start(req: RunRequest):
+    day = today_ist()
     if req.reset_today:
         if runs.active_run_id():
             raise HTTPException(409, "A run is in progress")
-        reset_today()
+        reset_today(day)
     try:
-        rid = runs.start_run(kind="manual", force_all=req.force_all)
+        ensure_attendance(day)
+        rid = runs.start_run(kind="manual", force_all=req.force_all, day=day)
     except runs.RunBusy as e:
         raise HTTPException(409, {"message": str(e), "run_id": e.run_id})
     return {"run_id": rid}
@@ -71,8 +73,10 @@ def get_run(run_id: str):
 async def events(run_id: str, since: int = 0):
     """Server-Sent Events: replays stored events from `since`, then streams new ones."""
     with db.session_scope() as s:
-        if not s.get(db.Run, run_id):
+        run = s.get(db.Run, run_id)
+        if run is None:
             raise HTTPException(404, "No such run")
+        finished = run.status in ("completed", "error")
     q = BUS.subscribe(run_id)
     backlog = BUS.history(run_id, since)
 
@@ -82,6 +86,8 @@ async def events(run_id: str, since: int = 0):
             for ev in backlog:
                 last = ev["seq"]
                 yield f"data: {json.dumps(ev)}\n\n"
+            if finished:
+                return
             while True:
                 try:
                     ev = await asyncio.wait_for(q.get(), timeout=15)
