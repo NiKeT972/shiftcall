@@ -7,6 +7,8 @@ at either backend.
 The Docker image defaults to manual runs, simulated calls, local Outbox mail, and no stored audio.
 The one-command local setup still enables the IST scheduler by default.
 
+The [public demo](https://shiftcall-zhhw.onrender.com) uses the Render fallback below.
+
 ---
 
 ## A. Hugging Face Space (recommended)

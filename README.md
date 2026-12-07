@@ -3,7 +3,7 @@
 **A multilingual voice agent that phones field staff who haven't marked attendance, finds out why, and tells the right manager.**
 
 [![CI](https://github.com/NiKeT972/shiftcall/actions/workflows/ci.yml/badge.svg)](https://github.com/NiKeT972/shiftcall/actions/workflows/ci.yml)
-[![Live demo](https://img.shields.io/badge/live%20demo-Hugging%20Face%20Space-0b2545)](docs/DEPLOY.md)
+[![Live demo](https://img.shields.io/badge/live%20demo-Render-0b2545)](https://shiftcall-zhhw.onrender.com)
 ![Languages](https://img.shields.io/badge/languages-hi%20·%20ta%20·%20te%20·%20ml%20·%20mr%20·%20en-3e7cb1)
 
 Every working day at 11:00 IST, ShiftCall reads the roster of a fictional company (Aqualine Industries:
