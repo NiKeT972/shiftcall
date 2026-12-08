@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Play, RotateCcw, Users } from 'lucide-react'
+import { Activity, ArrowRight, CalendarDays, ChevronDown, GitBranch, PhoneCall, Play, RotateCcw, Users } from 'lucide-react'
 import { api, subscribeRun } from '../lib/api'
-import { LANGS, reasonLabel, time } from '../lib/format'
-import RunGraph from '../components/RunGraph'
-import { Empty, ErrorNote, PageHeader, Pill, Stat } from '../components/ui'
+import { LANGS, reasonLabel } from '../lib/format'
+import { Empty, ErrorNote, Pill, Stat } from '../components/ui'
+
+const RunGraph = lazy(() => import('../components/RunGraph'))
+const FILTERS = [['all', 'All attempts'], ['active', 'In progress'], ['escalated', 'Escalated']]
+const ACTIVE_STATUSES = ['queued', 'ringing', 'talking']
+const DAY_FORMAT = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
 
 export default function Today({ cfg }) {
   const [topology, setTopology] = useState(null)
@@ -16,6 +20,9 @@ export default function Today({ cfg }) {
   const [escCount, setEscCount] = useState(0)
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [filter, setFilter] = useState('all')
+  const [runOption, setRunOption] = useState(null)
+  const [graphOpen, setGraphOpen] = useState(false)
   const unsub = useRef(null)
 
   const loadRoster = useCallback(() => api('/api/roster/today').then(setRoster).catch(setError), [])
@@ -63,12 +70,11 @@ export default function Today({ cfg }) {
 
   const follow = useCallback((id) => {
     unsub.current?.()
-    setRunId(id); setStates({}); setCalls({}); setEscCount(0); setRun({ status: 'running' })
+    setRunId(id); setStates({}); setCalls({}); setEscCount(0); setFilter('all'); setRun({ status: 'running' })
     unsub.current = subscribeRun(id, onEvent, () => loadRoster())
   }, [onEvent, loadRoster])
 
   useEffect(() => {
-    api('/api/graph').then(setTopology).catch(setError)
     loadRoster()
     api('/api/runs?limit=1').then((r) => {
       const id = r.active || r.runs[0]?.id
@@ -76,6 +82,14 @@ export default function Today({ cfg }) {
     }).catch(setError)
     return () => unsub.current?.()
   }, [follow, loadRoster])
+
+  useEffect(() => {
+    if (!graphOpen || topology) return
+    const controller = new AbortController()
+    api('/api/graph', { signal: controller.signal }).then(setTopology)
+      .catch((error) => { if (!controller.signal.aborted) setError(error) })
+    return () => controller.abort()
+  }, [graphOpen, topology])
 
   // Catch scheduled runs that start while the page is open.
   useEffect(() => {
@@ -85,102 +99,164 @@ export default function Today({ cfg }) {
   }, [run?.status, runId, follow])
 
   const start = async (body) => {
-    setBusy(true); setError(null)
+    setBusy(true); setError(null); setRunOption(null)
     try {
       const r = await api('/api/runs', { method: 'POST', body })
       follow(r.run_id)
     } catch (e) {
-      if (e.status === 409) setError(new Error('A run is already in progress — following it.'))
+      if (e.runId) follow(e.runId)
       else setError(e)
     } finally { setBusy(false) }
   }
 
   const rows = Object.values(calls).sort((a, b) => (b.attempt || 1) - (a.attempt || 1) || (b.priority || 0) - (a.priority || 0))
-  const live = rows.filter((r) => ['ringing', 'talking'].includes(r.status)).length
-  const finished = rows.filter((r) => !['queued', 'ringing', 'talking'].includes(r.status)).length
+  const activeRows = rows.filter((r) => ACTIVE_STATUSES.includes(r.status))
+  const escalatedRows = rows.filter((r) => r.escalated)
+  const visibleRows = { all: rows, active: activeRows, escalated: escalatedRows }[filter]
+  const finished = rows.length - activeRows.length
   const c = roster?.counts
   const running = run?.status === 'running'
-  const schedule = cfg?.scheduler ? `roster check at ${cfg.roster_time} IST (Mon–Sat)` : 'manual roster check'
+  const stats = run?.status === 'completed' ? run.stats : null
+  const day = roster?.day ? DAY_FORMAT.format(new Date(`${roster.day}T00:00:00Z`)) : null
+  const schedule = cfg?.scheduler ? `Scheduled at ${cfg.roster_time} IST, Mon–Sat` : 'Manual roster checks'
 
   return (
     <div>
-      <PageHeader title="Today" subtitle={`${roster?.day || ''} · ${schedule} · retries once${cfg?.call_mode === 'twilio' ? ' after 15 minutes' : ' with a short simulation delay'}`}>
-        <button className="btn-ghost" disabled={busy || running} onClick={() => start({ reset_today: true })} title="Forget today's calls and call everyone who still hasn't checked in">
-          <RotateCcw size={15} /> Reset &amp; run again
-        </button>
-        <button className="btn-ghost" disabled={busy || running} onClick={() => start({ force_all: true, reset_today: true })} title="Call every working person (stress test)">
-          <Users size={15} /> Call everyone working
-        </button>
-        <button className="btn-primary" disabled={busy || running} onClick={() => start({})}>
-          <Play size={15} /> Run roster check now
-        </button>
-      </PageHeader>
+      <header className="mb-5 grid overflow-hidden rounded-2xl bg-navy-950 text-white sm:grid-cols-[1fr_auto]">
+        <div className="bg-[radial-gradient(ellipse_at_top_left,#153865_0%,transparent_70%)] p-5 sm:p-7">
+          <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-sky-100/85">
+            <CalendarDays size={15} aria-hidden="true" />
+            {day ? `${day} · ${schedule}` : schedule}
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Today’s attendance</h1>
+          <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-300">
+            {roster?.holiday ? `${roster.holiday}. No roster calls today.` : c
+              ? c.to_call ? `${c.to_call} ${c.to_call === 1 ? 'person needs' : 'people need'} attendance follow-up.` : 'No attendance follow-up pending.'
+              : 'Loading the attendance roster…'}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 px-5 pb-5 sm:max-w-[270px] sm:flex-col sm:items-stretch sm:justify-center sm:border-l sm:border-white/10 sm:p-6">
+          <button className="btn min-h-11 bg-sky-300 px-4 font-semibold text-navy-950 hover:bg-sky-200" disabled={busy || running} onClick={() => start({})}>
+            <Play size={16} aria-hidden="true" /> {running ? 'Roster check running' : busy ? 'Starting…' : 'Run roster check now'}
+          </button>
+          <Link to="/simulator" className="btn min-h-10 text-sky-100 hover:bg-white/10">
+            <PhoneCall size={15} aria-hidden="true" /> Open call simulator <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+      </header>
       <ErrorNote error={error} />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-6">
-        <Stat label="Staff" value={c?.total ?? '—'} />
-        <Stat label="Checked in" value={c?.checked_in ?? '—'} hint={`by ${roster?.as_of || '11:00'}`} />
-        <Stat label="On leave" value={c?.on_leave ?? '—'} hint="never called" />
+      <section aria-label="Roster totals" className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+        <Stat label="Staff" value={c?.total ?? '—'} hint="Active roster" />
+        <Stat label="Checked in" value={c?.checked_in ?? '—'} hint={roster ? `By ${roster.as_of} IST` : undefined} />
+        <Stat label="On leave" value={c?.on_leave ?? '—'} hint="Approved leave" />
         <Stat label="Weekly off" value={c?.weekly_off ?? '—'} />
-        <Stat label="Still to call" value={c?.to_call ?? '—'} hint={roster?.holiday ? `Holiday: ${roster.holiday}` : ''} />
-        <Stat label="This run" value={rows.length ? `${finished}/${rows.length}` : '—'} hint={`${live} live · ${escCount} escalated`} />
-      </div>
+        <Stat label="Already called" value={c?.already_called ?? '—'} />
+        <Stat label="Still to call" value={c?.to_call ?? '—'} />
+      </section>
 
-      <div className="card mb-4">
-        <div className="card-h">
-          <span>Agent graph {runId && <span className="ml-2 font-normal text-slate-400">{runId}</span>}</span>
-          {run?.status && <Pill value={run.status === 'completed' ? 'done' : run.status === 'running' ? 'talking' : 'failed'}>{run.status}</Pill>}
+      <section className="card mb-5" aria-labelledby="run-heading">
+        <div className="card-h flex-wrap gap-2">
+          <h2 id="run-heading" className="flex items-center gap-2 text-base"><Activity size={18} className="text-navy-600" aria-hidden="true" /> Latest run</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            {runId && <span className="font-mono text-[11px] font-normal text-slate-500">{runId}</span>}
+            <Pill value={stats ? 'done' : running ? 'talking' : run?.error ? 'failed' : 'queued'}>
+              {stats ? 'Completed' : running ? 'Running' : run?.error ? 'Failed' : 'Ready'}
+            </Pill>
+          </div>
         </div>
-        <RunGraph topology={topology} states={states} />
-        {run?.stats && run.status === 'completed' && (
-          <div className="flex flex-wrap gap-x-6 gap-y-1 border-t border-slate-100 px-4 py-2 text-xs text-slate-600">
-            <span>Finished in <b>{run.stats.seconds}s</b></span>
-            <span>People called <b>{run.stats.people_called}</b></span>
-            <span>Calls made <b>{run.stats.calls_made}</b> ({run.stats.retries} retries)</span>
-            <span>Reached <b>{run.stats.reached}</b></span>
-            <span>Escalations <b>{run.stats.escalations}</b></span>
-            <span>Called while on leave <b>{run.stats.called_on_leave?.length ?? 0}</b></span>
+        <div className="px-4 py-4 sm:px-5" role="status">
+          {stats ? (
+            <>
+              <p className="text-sm font-medium text-navy-900">{stats.calls_made ? `Finished in ${stats.seconds}s` : 'Roster check completed with no calls.'}</p>
+              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+                {[['People called', stats.people_called], ['Call attempts', stats.calls_made], ['Retries', stats.retries], ['Escalations', stats.escalations]].map(([label, value]) => (
+                  <div key={label} className="border-l-2 border-slate-200 pl-3"><dt className="text-xs text-slate-600">{label}</dt><dd className="text-xl font-semibold text-navy-900 tabular-nums">{value}</dd></div>
+                ))}
+              </dl>
+            </>
+          ) : running ? (
+            <>
+              <p className="text-sm font-medium text-navy-900">{rows.length ? `${finished} of ${rows.length} attempts finished · ${escCount} escalations` : 'Checking the roster…'}</p>
+              <progress aria-label="Call attempts finished" className="mt-2 h-2 w-full accent-sky-600" max={rows.length || 1} value={rows.length ? finished : undefined} />
+            </>
+          ) : <p className="text-sm text-slate-600">{run?.error || 'Start a roster check to see call progress and outcomes here.'}</p>}
+        </div>
+        <details className="group border-t border-slate-100" onToggle={(event) => setGraphOpen(event.currentTarget.open)}>
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-medium text-navy-900 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+            <GitBranch size={15} aria-hidden="true" /> Agent graph <ChevronDown size={15} className="ml-auto group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          {graphOpen && <Suspense fallback={<Empty>Loading the agent graph…</Empty>}><RunGraph topology={topology} states={states} /></Suspense>}
+        </details>
+      </section>
+
+      <section className="card" aria-labelledby="queue-heading">
+        <div className="card-h flex-wrap gap-2">
+          <h2 id="queue-heading" className="text-base">Call queue</h2>
+          <Link to="/calls" className="flex items-center gap-1 text-sm font-medium text-navy-700 hover:underline">Open calls log <ArrowRight size={14} aria-hidden="true" /></Link>
+        </div>
+        {!!rows.length && (
+          <div aria-label="Filter call queue" role="group" className="flex flex-wrap gap-2 border-b border-slate-100 px-4 py-3">
+            {FILTERS.map(([key, label]) => (
+              <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}
+                className={`rounded-lg px-3 py-2 text-xs font-semibold ${filter === key ? 'bg-sky-100 text-sky-950' : 'text-slate-600 hover:bg-slate-100'}`}>
+                {label} <span className="ml-1 tabular-nums">{{ all: rows.length, active: activeRows.length, escalated: escalatedRows.length }[key]}</span>
+              </button>
+            ))}
           </div>
         )}
-        {run?.error && <div className="border-t px-4 py-2 text-xs text-rose-700">{run.error}</div>}
-      </div>
-
-      <div className="card">
-        <div className="card-h">
-          <span>Call queue</span>
-          <Link to="/calls" className="text-xs font-normal text-navy-600 hover:underline">Open calls log →</Link>
-        </div>
-        {rows.length === 0 ? <Empty>No calls in this run yet. Press “Run roster check now”.</Empty> : (
-          <div className="max-h-[480px] overflow-y-auto">
-            <table className="w-full">
+        {visibleRows.length === 0 ? <Empty>{rows.length ? 'No call attempts match this filter.' : stats ? 'No calls were placed in this run.' : 'Call attempts will appear here when a roster check runs.'}</Empty> : (
+          <div className="max-h-[420px] overflow-auto">
+            <table className="w-full min-w-[320px]">
               <thead className="sticky top-0 bg-white"><tr className="border-b">
-                <th className="th">Staff</th><th className="th">Branch</th><th className="th">Language</th>
-                <th className="th">Status</th><th className="th">Reason</th><th className="th">Back by</th><th className="th">Latest line</th>
+                <th className="th" scope="col">Staff</th><th className="th" scope="col">Status</th><th className="th" scope="col">Outcome</th>
+                <th className="th hidden lg:table-cell" scope="col">Latest line</th>
               </tr></thead>
               <tbody>
-                {rows.map((r) => (
-                  <tr key={r.call_id} className="border-b border-slate-50">
-                    <td className="td"><div className="font-medium text-navy-900">{r.name}</div><div className="text-xs text-slate-400">{r.staff_id}{r.attempt > 1 ? ' · retry' : ''}</div></td>
-                    <td className="td">{r.branch}</td>
-                    <td className="td">{LANGS[r.language] || r.language}</td>
+                {visibleRows.map((r) => (
+                  <tr key={r.call_id} className="border-b border-slate-100 last:border-b-0 hover:bg-slate-50/75">
                     <td className="td">
-                      <span className="flex items-center gap-1">
+                      <Link to={`/calls?call=${encodeURIComponent(r.call_id)}`} className="font-semibold text-navy-900 hover:underline">{r.name}</Link>
+                      <div className="mt-0.5 text-xs text-slate-500">{[r.branch, LANGS[r.language] || r.language, r.attempt > 1 ? 'Retry' : null].filter(Boolean).join(' · ')}</div>
+                    </td>
+                    <td className="td">
+                      <span className="flex flex-wrap items-center gap-1">
                         {['ringing', 'talking'].includes(r.status) && <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-sky-500" />}
                         <Pill value={r.status} />
                         {r.escalated && <Pill value="escalated" />}
                       </span>
                     </td>
-                    <td className="td">{r.reason ? reasonLabel(r.reason) : '—'}</td>
-                    <td className="td">{r.expected_checkin || '—'}</td>
-                    <td className="td max-w-xs truncate text-xs text-slate-500" title={r.last}>{r.last || ''}</td>
+                    <td className="td"><div>{reasonLabel(r.reason)}</div>{r.expected_checkin && <div className="text-xs text-slate-500">By {r.expected_checkin} IST</div>}</td>
+                    <td className="td hidden max-w-[240px] truncate text-xs text-slate-600 lg:table-cell" title={r.last}>{r.last || '—'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-      </div>
-      <p className="mt-3 text-xs text-slate-400">Last refresh {time(cfg?.now_ist)} IST. Calls in text mode are simulated conversations with synthetic staff personas.</p>
+      </section>
+      <details className="group mt-4">
+        <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md px-1 py-2 text-sm font-medium text-slate-700 hover:text-navy-900 [&::-webkit-details-marker]:hidden">
+          Run options <ChevronDown size={15} className="group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="card space-y-3 p-4">
+          {runOption ? (
+            <>
+              <h3 className="font-semibold text-navy-900">{runOption === 'reset' ? 'Reset today’s calls?' : 'Call everyone working today?'}</h3>
+              <p className="text-sm text-slate-600">Today’s call log and escalations will be cleared before the run. {runOption === 'all' && 'Staff who already checked in will also be called.'}</p>
+              <div className="flex flex-wrap gap-2">
+                <button className="btn-ghost" onClick={() => setRunOption(null)}>Cancel</button>
+                <button className="btn bg-rose-700 text-white hover:bg-rose-800" disabled={busy || running} onClick={() => start({ reset_today: true, force_all: runOption === 'all' })}>Confirm and run</button>
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              <button className="btn-ghost" disabled={busy || running} onClick={() => setRunOption('reset')}><RotateCcw size={15} aria-hidden="true" /> Reset &amp; run again</button>
+              <button className="btn-ghost" disabled={busy || running} onClick={() => setRunOption('all')}><Users size={15} aria-hidden="true" /> Call everyone working</button>
+            </div>
+          )}
+        </div>
+      </details>
     </div>
   )
 }
