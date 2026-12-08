@@ -193,7 +193,7 @@ export default function Simulator({ cfg }) {
           </div>
 
           <div className="card p-4 text-xs text-slate-600">
-            <div className="mb-2 font-semibold text-navy-900">Pipeline</div>
+            <div className="mb-2 font-semibold text-brand-900">Pipeline</div>
             <div>Speech-to-text: <b>{sttOn ? (cfg?.stt || 'on') : 'off — type replies'}</b>{timing.stt ? ` · ${timing.stt} ms` : ''}</div>
             <div>Understanding: <b>{timing.backend || cfg?.llm || '—'}</b>{timing.llm ? ` · ${timing.llm} ms` : ''}</div>
             <div>Text-to-speech: <b>{info ? (info.tts ? cfg?.tts : 'off') : cfg?.tts}</b>{timing.tts ? ` · ${timing.tts} ms` : ''}</div>
@@ -221,7 +221,7 @@ export default function Simulator({ cfg }) {
               </div>
               <div className="mt-2 flex flex-wrap gap-1">
                 {(QUICK[callLang] || QUICK.en).map((q) => (
-                  <button key={q} disabled={phase !== 'listening'} onClick={() => sendText(q)} className="rounded-full border border-slate-200 px-2 py-0.5 text-xs text-slate-600 hover:bg-navy-50 disabled:opacity-40">{q}</button>
+                  <button key={q} disabled={phase !== 'listening'} onClick={() => sendText(q)} className="rounded-full border border-slate-200 px-2 py-0.5 text-xs text-slate-600 hover:bg-brand-50 disabled:opacity-40">{q}</button>
                 ))}
               </div>
             </div>

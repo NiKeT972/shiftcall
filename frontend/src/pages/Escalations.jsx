@@ -34,7 +34,7 @@ export default function Escalations() {
               {rows.map((e) => (
                 <tr key={e.id} className="border-b border-slate-50 align-top">
                   <td className="td whitespace-nowrap text-xs text-slate-500">{dateTime(e.created_at)}</td>
-                  <td className="td"><div className="font-medium text-navy-900">{e.title}</div><div className="text-xs text-slate-400">{e.rule_id} → {e.levels.join(' + ')}</div></td>
+                  <td className="td"><div className="font-medium text-brand-900">{e.title}</div><div className="text-xs text-slate-400">{e.rule_id} → {e.levels.join(' + ')}</div></td>
                   <td className="td"><div>{e.name}</div><div className="text-xs text-slate-400">{e.staff_id} · {e.branch}</div></td>
                   <td className="td"><Pill value={e.severity} /></td>
                   <td className="td"><div>{e.owner}</div><div className="text-xs text-slate-400">{e.owner_role}</div></td>
@@ -46,7 +46,7 @@ export default function Escalations() {
                         <button className="btn-primary" onClick={() => close(e.id)}>Close</button>
                       </div>
                     ) : (
-                      <div className="text-xs text-slate-500">Closed {dateTime(e.closed_at)}<br /><button className="mt-1 text-navy-600 hover:underline" onClick={() => reopen(e.id)}>Reopen</button></div>
+                      <div className="text-xs text-slate-500">Closed {dateTime(e.closed_at)}<br /><button className="mt-1 text-brand-600 hover:underline" onClick={() => reopen(e.id)}>Reopen</button></div>
                     )}
                   </td>
                 </tr>

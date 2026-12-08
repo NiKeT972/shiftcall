@@ -65,9 +65,9 @@ export default function Calls() {
             </tr></thead>
             <tbody>
               {rows.map((c) => (
-                <tr key={c.id} className="border-b border-slate-50 hover:bg-navy-50">
+                <tr key={c.id} className="border-b border-slate-50 hover:bg-brand-50">
                   <td className="td whitespace-nowrap text-xs text-slate-500">{dateTime(c.started_at)}{c.attempt > 1 && <div>retry</div>}</td>
-                  <td className="td"><button type="button" onClick={() => show(c.id)} className="text-left font-semibold text-navy-900 hover:underline">{c.name}</button><div className="text-xs text-slate-500">{c.staff_id} · {c.source}</div></td>
+                  <td className="td"><button type="button" onClick={() => show(c.id)} className="text-left font-semibold text-brand-900 hover:underline">{c.name}</button><div className="text-xs text-slate-500">{c.staff_id} · {c.source}</div></td>
                   <td className="td">{c.branch}</td>
                   <td className="td">{LANGS[c.language] || c.language}</td>
                   <td className="td"><Pill value={c.status} /> {c.escalated && <Pill value="escalated" />}</td>
@@ -93,7 +93,7 @@ export default function Calls() {
               <dt className="text-slate-500">Understood by</dt><dd>{open.meta?.llm || (open.meta?.backfilled ? 'historical (simulated)' : '—')}</dd>
               <dt className="text-slate-500">Attempt</dt><dd>{open.attempt} · {open.source}</dd>
             </dl>
-            <h3 className="mb-2 text-sm font-semibold text-navy-900">Transcript</h3>
+            <h3 className="mb-2 text-sm font-semibold text-brand-900">Transcript</h3>
             <Transcript turns={open.turns} />
             {open.meta?.backfilled && <p className="mt-2 text-xs text-slate-400">Historical record generated with the demo data, so there is no transcript.</p>}
           </>

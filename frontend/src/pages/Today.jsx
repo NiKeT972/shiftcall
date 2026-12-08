@@ -122,9 +122,9 @@ export default function Today({ cfg }) {
 
   return (
     <div>
-      <header className="mb-5 grid overflow-hidden rounded-2xl bg-navy-950 text-white sm:grid-cols-[1fr_auto]">
-        <div className="bg-[radial-gradient(ellipse_at_top_left,#153865_0%,transparent_70%)] p-5 sm:p-7">
-          <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-sky-100/85">
+      <header className="mb-5 grid overflow-hidden rounded-2xl bg-brand-950 text-white sm:grid-cols-[1fr_auto]">
+        <div className="bg-[radial-gradient(ellipse_at_top_left,var(--color-brand-800)_0%,transparent_70%)] p-5 sm:p-7">
+          <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-brand-100/90">
             <CalendarDays size={15} aria-hidden="true" />
             {day ? `${day} · ${schedule}` : schedule}
           </div>
@@ -136,10 +136,10 @@ export default function Today({ cfg }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 px-5 pb-5 sm:max-w-[270px] sm:flex-col sm:items-stretch sm:justify-center sm:border-l sm:border-white/10 sm:p-6">
-          <button className="btn min-h-11 bg-sky-300 px-4 font-semibold text-navy-950 hover:bg-sky-200" disabled={busy || running} onClick={() => start({})}>
+          <button className="btn min-h-11 bg-brand-300 px-4 font-semibold text-brand-950 hover:bg-brand-200" disabled={busy || running} onClick={() => start({})}>
             <Play size={16} aria-hidden="true" /> {running ? 'Roster check running' : busy ? 'Starting…' : 'Run roster check now'}
           </button>
-          <Link to="/simulator" className="btn min-h-10 text-sky-100 hover:bg-white/10">
+          <Link to="/simulator" className="btn min-h-10 text-brand-100 hover:bg-white/10">
             <PhoneCall size={15} aria-hidden="true" /> Open call simulator <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
@@ -157,7 +157,7 @@ export default function Today({ cfg }) {
 
       <section className="card mb-5" aria-labelledby="run-heading">
         <div className="card-h flex-wrap gap-2">
-          <h2 id="run-heading" className="flex items-center gap-2 text-base"><Activity size={18} className="text-navy-600" aria-hidden="true" /> Latest run</h2>
+          <h2 id="run-heading" className="flex items-center gap-2 text-base"><Activity size={18} className="text-brand-600" aria-hidden="true" /> Latest run</h2>
           <div className="flex flex-wrap items-center gap-2">
             {runId && <span className="font-mono text-[11px] font-normal text-slate-500">{runId}</span>}
             <Pill value={stats ? 'done' : running ? 'talking' : run?.error ? 'failed' : 'queued'}>
@@ -168,22 +168,22 @@ export default function Today({ cfg }) {
         <div className="px-4 py-4 sm:px-5" role="status">
           {stats ? (
             <>
-              <p className="text-sm font-medium text-navy-900">{stats.calls_made ? `Finished in ${stats.seconds}s` : 'Roster check completed with no calls.'}</p>
+              <p className="text-sm font-medium text-brand-900">{stats.calls_made ? `Finished in ${stats.seconds}s` : 'Roster check completed with no calls.'}</p>
               <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
                 {[['People called', stats.people_called], ['Call attempts', stats.calls_made], ['Retries', stats.retries], ['Escalations', stats.escalations]].map(([label, value]) => (
-                  <div key={label} className="border-l-2 border-slate-200 pl-3"><dt className="text-xs text-slate-600">{label}</dt><dd className="text-xl font-semibold text-navy-900 tabular-nums">{value}</dd></div>
+                  <div key={label} className="border-l-2 border-slate-200 pl-3"><dt className="text-xs text-slate-600">{label}</dt><dd className="text-xl font-semibold text-brand-900 tabular-nums">{value}</dd></div>
                 ))}
               </dl>
             </>
           ) : running ? (
             <>
-              <p className="text-sm font-medium text-navy-900">{rows.length ? `${finished} of ${rows.length} attempts finished · ${escCount} escalations` : 'Checking the roster…'}</p>
-              <progress aria-label="Call attempts finished" className="mt-2 h-2 w-full accent-sky-600" max={rows.length || 1} value={rows.length ? finished : undefined} />
+              <p className="text-sm font-medium text-brand-900">{rows.length ? `${finished} of ${rows.length} attempts finished · ${escCount} escalations` : 'Checking the roster…'}</p>
+              <progress aria-label="Call attempts finished" className="mt-2 h-2 w-full accent-brand-600" max={rows.length || 1} value={rows.length ? finished : undefined} />
             </>
           ) : <p className="text-sm text-slate-600">{run?.error || 'Start a roster check to see call progress and outcomes here.'}</p>}
         </div>
         <details className="group border-t border-slate-100" onToggle={(event) => setGraphOpen(event.currentTarget.open)}>
-          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-medium text-navy-900 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-medium text-brand-900 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
             <GitBranch size={15} aria-hidden="true" /> Agent graph <ChevronDown size={15} className="ml-auto group-open:rotate-180" aria-hidden="true" />
           </summary>
           {graphOpen && <Suspense fallback={<Empty>Loading the agent graph…</Empty>}><RunGraph topology={topology} states={states} /></Suspense>}
@@ -193,13 +193,13 @@ export default function Today({ cfg }) {
       <section className="card" aria-labelledby="queue-heading">
         <div className="card-h flex-wrap gap-2">
           <h2 id="queue-heading" className="text-base">Call queue</h2>
-          <Link to="/calls" className="flex items-center gap-1 text-sm font-medium text-navy-700 hover:underline">Open calls log <ArrowRight size={14} aria-hidden="true" /></Link>
+          <Link to="/calls" className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">Open calls log <ArrowRight size={14} aria-hidden="true" /></Link>
         </div>
         {!!rows.length && (
           <div aria-label="Filter call queue" role="group" className="flex flex-wrap gap-2 border-b border-slate-100 px-4 py-3">
             {FILTERS.map(([key, label]) => (
               <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}
-                className={`rounded-lg px-3 py-2 text-xs font-semibold ${filter === key ? 'bg-sky-100 text-sky-950' : 'text-slate-600 hover:bg-slate-100'}`}>
+                className={`rounded-lg px-3 py-2 text-xs font-semibold ${filter === key ? 'bg-brand-100 text-brand-950' : 'text-slate-600 hover:bg-brand-50'}`}>
                 {label} <span className="ml-1 tabular-nums">{{ all: rows.length, active: activeRows.length, escalated: escalatedRows.length }[key]}</span>
               </button>
             ))}
@@ -216,7 +216,7 @@ export default function Today({ cfg }) {
                 {visibleRows.map((r) => (
                   <tr key={r.call_id} className="border-b border-slate-100 last:border-b-0 hover:bg-slate-50/75">
                     <td className="td">
-                      <Link to={`/calls?call=${encodeURIComponent(r.call_id)}`} className="font-semibold text-navy-900 hover:underline">{r.name}</Link>
+                      <Link to={`/calls?call=${encodeURIComponent(r.call_id)}`} className="font-semibold text-brand-900 hover:underline">{r.name}</Link>
                       <div className="mt-0.5 text-xs text-slate-500">{[r.branch, LANGS[r.language] || r.language, r.attempt > 1 ? 'Retry' : null].filter(Boolean).join(' · ')}</div>
                     </td>
                     <td className="td">
@@ -236,13 +236,13 @@ export default function Today({ cfg }) {
         )}
       </section>
       <details className="group mt-4">
-        <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md px-1 py-2 text-sm font-medium text-slate-700 hover:text-navy-900 [&::-webkit-details-marker]:hidden">
+        <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md px-1 py-2 text-sm font-medium text-slate-700 hover:text-brand-900 [&::-webkit-details-marker]:hidden">
           Run options <ChevronDown size={15} className="group-open:rotate-180" aria-hidden="true" />
         </summary>
         <div className="card space-y-3 p-4">
           {runOption ? (
             <>
-              <h3 className="font-semibold text-navy-900">{runOption === 'reset' ? 'Reset today’s calls?' : 'Call everyone working today?'}</h3>
+              <h3 className="font-semibold text-brand-900">{runOption === 'reset' ? 'Reset today’s calls?' : 'Call everyone working today?'}</h3>
               <p className="text-sm text-slate-600">Today’s call log and escalations will be cleared before the run. {runOption === 'all' && 'Staff who already checked in will also be called.'}</p>
               <div className="flex flex-wrap gap-2">
                 <button className="btn-ghost" onClick={() => setRunOption(null)}>Cancel</button>
