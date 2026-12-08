@@ -1,29 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-950: #26162e;
-  --color-brand-900: #382042;
-  --color-brand-800: #4d285d;
-  --color-brand-700: #66378b;
-  --color-brand-600: #7a49a4;
-  --color-brand-300: #d6b5f3;
-  --color-brand-200: #e7d0f9;
-  --color-brand-100: #f0e2f6;
-  --color-brand-50: #fbf3fc;
-  --color-canvas: #f7f1e9;
-  --color-surface: #fffdf9;
-  --color-divider: #e9ddd4;
+  --color-brand-950: #551c18;
+  --color-brand-900: #48211d;
+  --color-brand-800: #79281c;
+  --color-brand-700: #a93714;
+  --color-brand-600: #b64018;
+  --color-brand-300: #ffb36d;
+  --color-brand-200: #ffd2a8;
+  --color-brand-100: #ffe6d2;
+  --color-brand-50: #fff2e9;
+  --color-canvas: #fff8f3;
+  --color-surface: #ffffff;
+  --color-divider: #f0dfd4;
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
 /* The app has one light theme; stop dark-mode browsers from darkening the graph and form controls. */
 :root, .react-flow { color-scheme: light; }
 :root {
-  --chart-branch: #7547a1;
-  --chart-reason: #23766b;
-  --chart-trend: #a94f3d;
-  --chart-grid: #eadfd7;
-  --chart-axis: #6c5c67;
+  --chart-branch: #c34c16;
+  --chart-reason: #a12a2c;
+  --chart-trend: #96420e;
+  --chart-grid: #f0dfd4;
+  --chart-axis: #6b5349;
 }
 
 body { @apply bg-canvas text-slate-800 antialiased; }
