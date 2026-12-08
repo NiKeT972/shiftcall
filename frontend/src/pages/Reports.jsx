@@ -6,6 +6,7 @@ import { Empty, ErrorNote, PageHeader, Stat } from '../components/ui'
 
 const KINDS = [['daily', 'Today'], ['weekly', 'Last week'], ['monthly', 'Last month'], ['last30', 'Last 30 days']]
 const AUDIENCE = { daily: 'each Branch Manager at 1 PM', weekly: 'each Zonal Manager on Monday', monthly: 'HR on the 1st' }
+const AXIS_TICK = { fontSize: 11, fill: 'var(--chart-axis)' }
 
 export default function Reports({ cfg }) {
   const [kind, setKind] = useState('last30')
@@ -47,10 +48,10 @@ export default function Reports({ cfg }) {
           <div className="h-64 p-2">
             {m?.by_branch?.length ? (
               <ResponsiveContainer><BarChart data={m.by_branch} margin={{ left: -10 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                <XAxis dataKey="branch" tick={{ fontSize: 11 }} interval={0} angle={-30} textAnchor="end" height={55} />
-                <YAxis tick={{ fontSize: 11 }} /><Tooltip />
-                <Bar dataKey="late_rate" name="Late rate %" fill="#3e7cb1" radius={[3, 3, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
+                <XAxis dataKey="branch" tick={AXIS_TICK} interval={0} angle={-30} textAnchor="end" height={64} />
+                <YAxis tick={AXIS_TICK} /><Tooltip />
+                <Bar dataKey="late_rate" name="Late rate %" fill="var(--chart-branch)" radius={[4, 4, 0, 0]} />
               </BarChart></ResponsiveContainer>
             ) : <Empty>No data.</Empty>}
           </div>
@@ -60,9 +61,9 @@ export default function Reports({ cfg }) {
           <div className="h-64 p-2">
             {m?.reasons?.length ? (
               <ResponsiveContainer><BarChart data={m.reasons.slice(0, 8)} layout="vertical" margin={{ left: 30 }}>
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
-                <XAxis type="number" tick={{ fontSize: 11 }} /><YAxis type="category" dataKey="label" tick={{ fontSize: 11 }} width={110} /><Tooltip />
-                <Bar dataKey="count" name="Calls" fill="#0b2545" radius={[0, 3, 3, 0]} />
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--chart-grid)" />
+                <XAxis type="number" tick={AXIS_TICK} /><YAxis type="category" dataKey="label" tick={AXIS_TICK} width={110} /><Tooltip />
+                <Bar dataKey="count" name="Calls" fill="var(--chart-reason)" radius={[0, 4, 4, 0]} />
               </BarChart></ResponsiveContainer>
             ) : <Empty>No calls in this period.</Empty>}
           </div>
@@ -74,9 +75,9 @@ export default function Reports({ cfg }) {
           <div className="card-h">Daily late rate (%)</div>
           <div className="h-56 p-2">
             <ResponsiveContainer><LineChart data={m.trend} margin={{ left: -10, right: 10 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="day" tick={{ fontSize: 11 }} tickFormatter={(d) => d.slice(5)} /><YAxis tick={{ fontSize: 11 }} /><Tooltip />
-              <Line dataKey="late_rate" name="Late rate %" stroke="#3e7cb1" strokeWidth={2} dot={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+              <XAxis dataKey="day" tick={AXIS_TICK} tickFormatter={(d) => d.slice(5)} /><YAxis tick={AXIS_TICK} /><Tooltip />
+              <Line dataKey="late_rate" name="Late rate %" stroke="var(--chart-trend)" strokeWidth={2.5} dot={false} />
             </LineChart></ResponsiveContainer>
           </div>
         </div>
@@ -88,7 +89,7 @@ export default function Reports({ cfg }) {
           {m?.repeat_cases?.length ? (
             <table className="w-full"><thead><tr className="border-b"><th className="th">Staff</th><th className="th">Branch</th><th className="th">Late days</th><th className="th">Calls</th><th className="th">Top reason</th></tr></thead>
               <tbody>{m.repeat_cases.map((r) => (
-                <tr key={r.staff_id} className="border-b border-slate-50"><td className="td"><div className="font-medium text-navy-900">{r.name}</div><div className="text-xs text-slate-400">{r.staff_id}</div></td>
+                <tr key={r.staff_id} className="border-b border-slate-50"><td className="td"><div className="font-medium text-brand-900">{r.name}</div><div className="text-xs text-slate-400">{r.staff_id}</div></td>
                   <td className="td">{r.branch}</td><td className="td">{r.late_days}</td><td className="td">{r.calls}</td><td className="td">{r.top_reason}</td></tr>
               ))}</tbody></table>
           ) : <Empty>No repeat cases.</Empty>}
@@ -112,7 +113,7 @@ export default function Reports({ cfg }) {
           </div>
           <div className="max-h-80 overflow-y-auto">
             {files.length === 0 ? <Empty>No files yet.</Empty> : files.map((f) => (
-              <a key={f.name} href={url(`/api/reports/files/${encodeURIComponent(f.name)}`)} className="flex items-center gap-2 border-b border-slate-50 px-4 py-2 text-sm hover:bg-navy-50">
+              <a key={f.name} href={url(`/api/reports/files/${encodeURIComponent(f.name)}`)} className="flex items-center gap-2 border-b border-slate-50 px-4 py-2 text-sm hover:bg-brand-50">
                 {f.type === 'pdf' ? <FileText size={15} className="text-rose-700" /> : <FileSpreadsheet size={15} className="text-emerald-700" />}
                 <span className="flex-1 truncate">{f.name}</span><span className="text-xs text-slate-400">{f.size_kb} KB</span>
               </a>

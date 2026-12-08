@@ -35,9 +35,9 @@ export default function App() {
   return (
     <div className="min-h-screen lg:flex">
       <a className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-md focus:bg-white focus:p-3" href="#main-content">Skip to content</a>
-      <aside className="sticky top-0 z-20 flex min-w-0 shrink-0 flex-col bg-navy-950 text-navy-100 lg:h-dvh lg:w-[218px]">
+      <aside className="sticky top-0 z-20 flex min-w-0 shrink-0 flex-col bg-brand-950 text-brand-100 lg:h-dvh lg:w-[218px]">
         <div className="flex items-center gap-3 px-4 py-3 lg:px-5 lg:py-6">
-          <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-sky-300 text-navy-950"><PhoneCall size={18} aria-hidden="true" /></div>
+          <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-300 text-brand-950"><PhoneCall size={18} aria-hidden="true" /></div>
           <div className="min-w-0">
             <div className="text-lg leading-tight font-bold tracking-tight text-white">ShiftCall</div>
             <div className="truncate text-xs text-slate-300">{cfg?.company || 'Aqualine Industries'}</div>
@@ -51,7 +51,7 @@ export default function App() {
         <nav id="main-navigation" aria-label="Main navigation" className={`${menuOpen ? 'flex' : 'hidden'} min-w-0 flex-1 flex-wrap gap-1 border-t border-white/10 px-3 py-2 lg:flex lg:flex-col lg:flex-nowrap lg:py-4`}>
           {NAV.map(([to, name, Icon]) => (
             <NavLink key={to} to={to} end={to === '/'} onClick={() => setMenuOpen(false)}
-              className={({ isActive }) => `flex min-h-10 shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap ${isActive ? 'bg-sky-300/15 font-semibold text-sky-100 ring-1 ring-inset ring-sky-300/25' : 'text-slate-300 hover:bg-white/5 hover:text-white'}`}>
+              className={({ isActive }) => `flex min-h-10 shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap ${isActive ? 'bg-brand-300/20 font-semibold text-brand-100 ring-1 ring-inset ring-brand-300/35' : 'text-brand-100/80 hover:bg-white/5 hover:text-white'}`}>
               <Icon size={16} aria-hidden="true" /> {name}
             </NavLink>
           ))}

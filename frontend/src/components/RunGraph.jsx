@@ -8,7 +8,8 @@ const POS = {
   retry: [570, 210], escalate: [810, 70], notify: [1050, 70], __end__: [1290, 95],
 }
 
-const AGENT_COLOR = { roster: '#3e7cb1', calling: '#13315c', escalation: '#9f1239' }
+const AGENT_COLOR = { roster: 'var(--chart-branch)', calling: 'var(--chart-reason)', escalation: 'var(--chart-trend)' }
+const EDGE_COLOR = { active: '#66378b', idle: '#cbbdca' }
 
 function StepNode({ data }) {
   const st = data.state?.status
@@ -21,15 +22,15 @@ function StepNode({ data }) {
       <Handle type="target" id="top" position={Position.Top} className="!bg-slate-400" />
       <div className="h-1 rounded-t-lg" style={{ background: AGENT_COLOR[data.agent] || '#94a3b8' }} />
       <div className="px-3 py-2">
-        <div className="flex items-center gap-1.5 text-sm font-semibold text-navy-900">
+        <div className="flex items-center gap-1.5 text-sm font-semibold text-brand-900">
           <Icon size={14} className={st === 'running' ? 'animate-spin text-sky-600' : st === 'done' ? 'text-emerald-600' : st === 'waiting' ? 'text-amber-600' : 'text-slate-300'} />
           {data.title}
         </div>
         <div className="text-[11px] text-slate-500">{data.subtitle}</div>
-        {data.state?.detail && <div className="mt-1 text-[11px] text-navy-800">{data.state.detail}</div>}
+        {data.state?.detail && <div className="mt-1 text-[11px] text-brand-800">{data.state.detail}</div>}
         {total ? (
           <div className="mt-1.5 h-1.5 rounded bg-slate-100">
-            <div className="h-1.5 rounded bg-navy-600 transition-all" style={{ width: `${Math.min(100, (100 * (data.state.done || 0)) / total)}%` }} />
+            <div className="h-1.5 rounded bg-brand-600 transition-all" style={{ width: `${Math.min(100, (100 * (data.state.done || 0)) / total)}%` }} />
           </div>
         ) : null}
       </div>
@@ -41,7 +42,7 @@ function StepNode({ data }) {
 
 function Terminal({ data }) {
   return (
-    <div className="rounded-full bg-navy-900 px-3 py-1 text-xs font-medium text-white">
+    <div className="rounded-full bg-brand-900 px-3 py-1 text-xs font-medium text-white">
       <Handle type="target" position={Position.Left} className="!bg-slate-400" />
       {data.title}
       <Handle type="source" position={Position.Right} className="!bg-slate-400" />
@@ -64,12 +65,13 @@ export default function RunGraph({ topology, states }) {
       const toRetry = e.target === 'retry'
       const fromRetry = e.source === 'retry'
       const active = states[e.source]?.status === 'done' && states[e.target]?.status
+      const color = active ? EDGE_COLOR.active : EDGE_COLOR.idle
       return {
         id: `${e.source}-${e.target}`, source: e.source, target: e.target,
         sourceHandle: toRetry ? 'bottom' : undefined, targetHandle: undefined,
         animated: states[e.target]?.status === 'running', type: 'smoothstep',
-        style: { stroke: active ? '#13315c' : '#cbd5e1', strokeDasharray: e.conditional ? '5 4' : undefined, strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: active ? '#13315c' : '#cbd5e1' },
+        style: { stroke: color, strokeDasharray: e.conditional ? '5 4' : undefined, strokeWidth: 1.5 },
+        markerEnd: { type: MarkerType.ArrowClosed, color },
         label: toRetry ? 'unanswered' : fromRetry ? 'after retry' : undefined,
         labelStyle: { fontSize: 10, fill: '#64748b' },
       }
@@ -82,7 +84,7 @@ export default function RunGraph({ topology, states }) {
       <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.12 }}
         nodesDraggable={false} nodesConnectable={false} elementsSelectable={false} panOnDrag zoomOnScroll={false}
         proOptions={{ hideAttribution: true }}>
-        <Background color="#e2e8f0" gap={18} />
+        <Background color="#e9ddd4" gap={18} />
       </ReactFlow>
     </div>
   )

@@ -13,7 +13,7 @@ const SAMPLE = {
 function Row({ name, real, how }) {
   return (
     <tr className="border-b border-slate-50">
-      <td className="td font-medium text-navy-900">{name}</td>
+      <td className="td font-medium text-brand-900">{name}</td>
       <td className="td"><span className={`pill ${real ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>{real ? 'Live' : 'Simulated'}</span></td>
       <td className="td text-xs text-slate-600">{how}</td>
     </tr>
@@ -38,7 +38,7 @@ export default function About({ cfg }) {
       <PageHeader title="About ShiftCall" subtitle="A multilingual voice agent that phones field staff who haven't marked attendance, and tells the right manager what it learned." />
 
       <div className="card mb-4 p-5 text-sm leading-relaxed">
-        <h2 className="mb-2 font-semibold text-navy-900">How it works</h2>
+        <h2 className="mb-2 font-semibold text-brand-900">How it works</h2>
         <ol className="list-decimal space-y-1 pl-5">
           <li><b>Roster agent</b> (11:00 IST, Mon–Sat) reads the CRM and lists who hasn't checked in — skipping weekly offs, approved leave, holidays and anyone already called today.</li>
           <li><b>Calling agent</b> phones everyone in parallel in their own language (Hindi, Tamil, Telugu, Malayalam, Marathi, English). Each call opens with a disclosure, asks why, asks when they'll check in, and closes politely. A LangGraph state machine per call, checkpointed in SQLite.</li>
@@ -47,7 +47,7 @@ export default function About({ cfg }) {
           <li><b>Escalation agent</b> applies the rules in <code>config/escalation.yaml</code> (sick or emergency → BM + HR, unreachable twice → BM, late 3× this week → BM, 5× this month → ZM, …) and e-mails the owner.</li>
           <li><b>Reporting agent</b> sends Excel + PDF summaries: daily to each BM, weekly to each ZM, monthly to HR.</li>
         </ol>
-        <pre className="mt-4 overflow-x-auto rounded bg-navy-950 p-3 text-[11px] leading-snug text-navy-100">{`APScheduler 11:00 IST ─▶ Roster ─▶ Calling ×N (parallel) ─▶ Gather ─▶ Retry (15 min) ─▶ Escalate ─▶ Alert e-mails
+        <pre className="mt-4 overflow-x-auto rounded bg-brand-950 p-3 text-[11px] leading-snug text-brand-100">{`APScheduler 11:00 IST ─▶ Roster ─▶ Calling ×N (parallel) ─▶ Gather ─▶ Retry (15 min) ─▶ Escalate ─▶ Alert e-mails
                                          │  Whisper STT · LLM / rules · edge-tts                │
 Browser simulator (WebSocket) ───────────┘                          Daily / weekly / monthly reports ─▶ SMTP / Outbox
 FastAPI · LangGraph · SQLAlchemy (SQLite / Postgres) · React + React Flow · SSE live updates`}</pre>
@@ -68,7 +68,7 @@ FastAPI · LangGraph · SQLAlchemy (SQLite / Postgres) · React + React Flow · 
 
       <div className="mb-4 grid gap-4 md:grid-cols-2">
         <div className="card p-5 text-sm">
-          <h2 className="mb-2 font-semibold text-navy-900">Try the voices</h2>
+          <h2 className="mb-2 font-semibold text-brand-900">Try the voices</h2>
           <div className="flex gap-2">
             <select className="input" value={lang} onChange={(e) => setLang(e.target.value)}>
               {Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -79,7 +79,7 @@ FastAPI · LangGraph · SQLAlchemy (SQLite / Postgres) · React + React Flow · 
           {ttsMsg && <p className="mt-1 text-xs text-slate-500">{ttsMsg}</p>}
         </div>
         <div className="card p-5 text-sm">
-          <h2 className="mb-2 font-semibold text-navy-900">Privacy</h2>
+          <h2 className="mb-2 font-semibold text-brand-900">Privacy</h2>
           <ul className="list-disc space-y-1 pl-5 text-xs text-slate-600">
             <li>Every call starts with: “This is an automated call from Aqualine HR about today's attendance.”</li>
             <li>Only transcripts are kept. Audio is processed in memory and discarded (STORE_AUDIO=false).</li>
@@ -90,7 +90,7 @@ FastAPI · LangGraph · SQLAlchemy (SQLite / Postgres) · React + React Flow · 
       </div>
 
       <div className="card p-5 text-sm">
-        <h2 className="mb-2 font-semibold text-navy-900">Calling a real phone (optional, Twilio trial)</h2>
+        <h2 className="mb-2 font-semibold text-brand-900">Calling a real phone (optional, Twilio trial)</h2>
         <ol className="list-decimal space-y-1 pl-5 text-xs text-slate-600">
           <li>Create a free Twilio trial account, buy the free trial number, and verify your own mobile number (trials can only call verified numbers and play a short trial notice first).</li>
           <li>Expose the backend publicly (the deployed Space URL, or <code>cloudflared tunnel --url http://localhost:8000</code>) and set <code>PUBLIC_BASE_URL</code>.</li>
