@@ -9,7 +9,7 @@ const POS = {
 }
 
 const AGENT_COLOR = { roster: 'var(--chart-branch)', calling: 'var(--chart-reason)', escalation: 'var(--chart-trend)' }
-const EDGE_COLOR = { active: '#66378b', idle: '#cbbdca' }
+const EDGE_COLOR = { active: '#a93714', idle: '#d7beb2' }
 
 function StepNode({ data }) {
   const st = data.state?.status
@@ -84,7 +84,7 @@ export default function RunGraph({ topology, states }) {
       <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.12 }}
         nodesDraggable={false} nodesConnectable={false} elementsSelectable={false} panOnDrag zoomOnScroll={false}
         proOptions={{ hideAttribution: true }}>
-        <Background color="#e9ddd4" gap={18} />
+        <Background color="var(--color-divider)" gap={18} />
       </ReactFlow>
     </div>
   )
