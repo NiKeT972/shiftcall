@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { LANGS, REASONS, dateTime, reasonLabel } from '../lib/format'
 import Transcript from '../components/Transcript'
@@ -12,6 +13,8 @@ export default function Calls() {
   const [branches, setBranches] = useState([])
   const [rows, setRows] = useState([])
   const [open, setOpen] = useState(null)
+  const [params, setParams] = useSearchParams()
+  const selectedCall = params.get('call')
   const [error, setError] = useState(null)
 
   useEffect(() => { api('/api/branches').then(setBranches).catch(setError) }, [])
@@ -20,12 +23,26 @@ export default function Calls() {
     api(`/api/calls?${q}`).then(setRows).catch(setError)
   }, [f])
 
-  const show = (id) => api(`/api/calls/${id}`).then(setOpen).catch(setError)
+  useEffect(() => {
+    setOpen(null)
+    if (!selectedCall) return
+    const controller = new AbortController()
+    api(`/api/calls/${encodeURIComponent(selectedCall)}`, { signal: controller.signal })
+      .then(setOpen).catch((error) => { if (!controller.signal.aborted) setError(error) })
+    return () => controller.abort()
+  }, [selectedCall])
+
+  const show = (id) => setParams((current) => {
+    const next = new URLSearchParams(current)
+    if (id) next.set('call', id)
+    else next.delete('call')
+    return next
+  }, { replace: !id })
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
   return (
     <div>
-      <PageHeader title="Calls log" subtitle="Every call with its structured outcome. Click a row for the transcript." />
+      <PageHeader title="Calls log" subtitle="Select a staff name to read the transcript and outcome." />
       <ErrorNote error={error} />
       <div className="card mb-4 flex flex-wrap items-end gap-3 p-3">
         <label className="text-xs text-slate-500">Day<br /><input type="date" className="input" value={f.day} onChange={set('day')} /></label>
@@ -48,9 +65,9 @@ export default function Calls() {
             </tr></thead>
             <tbody>
               {rows.map((c) => (
-                <tr key={c.id} className="cursor-pointer border-b border-slate-50 hover:bg-navy-50" onClick={() => show(c.id)}>
+                <tr key={c.id} className="border-b border-slate-50 hover:bg-navy-50">
                   <td className="td whitespace-nowrap text-xs text-slate-500">{dateTime(c.started_at)}{c.attempt > 1 && <div>retry</div>}</td>
-                  <td className="td"><div className="font-medium text-navy-900">{c.name}</div><div className="text-xs text-slate-400">{c.staff_id} · {c.source}</div></td>
+                  <td className="td"><button type="button" onClick={() => show(c.id)} className="text-left font-semibold text-navy-900 hover:underline">{c.name}</button><div className="text-xs text-slate-500">{c.staff_id} · {c.source}</div></td>
                   <td className="td">{c.branch}</td>
                   <td className="td">{LANGS[c.language] || c.language}</td>
                   <td className="td"><Pill value={c.status} /> {c.escalated && <Pill value="escalated" />}</td>
@@ -63,7 +80,7 @@ export default function Calls() {
           </table>
         )}
       </div>
-      <Drawer open={!!open} onClose={() => setOpen(null)} title={open ? `${open.name} · ${open.date}` : ''}>
+      <Drawer open={!!open} onClose={() => show(null)} title={open ? `${open.name} · ${open.date}` : ''}>
         {open && (
           <>
             <dl className="mb-4 grid grid-cols-[130px_1fr] gap-y-1 text-sm">

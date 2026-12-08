@@ -10,12 +10,15 @@ export async function api(path, opts = {}) {
   })
   if (!res.ok) {
     let msg = res.statusText
+    let runId
     try {
       const j = await res.json()
       msg = typeof j.detail === 'string' ? j.detail : j.detail?.message || JSON.stringify(j.detail)
+      runId = j.detail?.run_id
     } catch { /* not JSON */ }
     const err = new Error(msg)
     err.status = res.status
+    if (runId) err.runId = runId
     throw err
   }
   const ct = res.headers.get('content-type') || ''

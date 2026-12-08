@@ -158,24 +158,24 @@ export default function Simulator({ cfg }) {
 
   return (
     <div>
-      <PageHeader title="Call simulator" subtitle="Be the staff member: the agent calls you in their language. Speak (push to talk) or type your reply." />
+      <PageHeader title="Call simulator" subtitle="Choose a staff member, start a simulated call, and reply in their language." />
       <ErrorNote error={error} />
       <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
         <div className="space-y-4">
           <div className="card p-4">
-            <label className="mb-1 block text-xs font-medium text-slate-500">Staff member</label>
-            <select className="input w-full" value={staffId} disabled={inCall} onChange={(e) => setStaffId(e.target.value)}>
+            <label htmlFor="simulator-staff" className="mb-1 block text-sm font-medium text-slate-700">Staff member</label>
+            <select id="simulator-staff" className="input w-full" value={staffId} disabled={inCall} onChange={(e) => setStaffId(e.target.value)}>
               {staff.map((s) => <option key={s.id} value={s.id}>{s.id} · {s.name} · {s.branch} · {LANGS[s.language]}</option>)}
             </select>
-            <label className="mb-1 mt-3 block text-xs font-medium text-slate-500">Language</label>
-            <select className="input w-full" value={lang} disabled={inCall} onChange={(e) => setLang(e.target.value)}>
+            <label htmlFor="simulator-language" className="mb-1 mt-3 block text-sm font-medium text-slate-700">Language</label>
+            <select id="simulator-language" className="input w-full" value={lang} disabled={inCall} onChange={(e) => setLang(e.target.value)}>
               <option value="">Their preferred ({LANGS[person?.language] || '—'})</option>
               {Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
-            <label className="mb-1 mt-3 block text-xs font-medium text-slate-500">When the phone rings</label>
-            <div className="flex gap-1">
+            <p id="simulator-answer" className="mb-1 mt-3 text-sm font-medium text-slate-700">When the phone rings</p>
+            <div role="group" aria-labelledby="simulator-answer" className="flex flex-wrap gap-1">
               {[['answered', 'Answer'], ['no_answer', 'Ignore'], ['voicemail', 'Voicemail']].map(([k, v]) => (
-                <button key={k} disabled={inCall} className={answer === k ? 'btn-primary' : 'btn-ghost'} onClick={() => setAnswer(k)}>{v}</button>
+                <button key={k} disabled={inCall} aria-pressed={answer === k} className={answer === k ? 'btn-primary' : 'btn-ghost'} onClick={() => setAnswer(k)}>{v}</button>
               ))}
             </div>
             <div className="mt-4 flex gap-2">
@@ -205,19 +205,19 @@ export default function Simulator({ cfg }) {
           <div className="card">
             <div className="card-h">
               <span>Live transcript {info?.staff && <span className="ml-1 font-normal text-slate-400">{info.staff.name} · {LANGS[callLang]}</span>}</span>
-              <Pill value={phase === 'listening' ? 'talking' : phase === 'ringing' ? 'ringing' : phase === 'ended' ? 'done' : 'queued'}>{phase === 'agent' ? 'agent speaking' : phase}</Pill>
+              <div role="status"><Pill value={phase === 'listening' ? 'talking' : phase === 'ringing' ? 'ringing' : phase === 'ended' ? 'done' : 'queued'}>{phase === 'agent' ? 'Agent speaking' : phase === 'listening' ? 'Your turn' : phase}</Pill></div>
             </div>
             <div className="min-h-[280px] p-4">
               {turns.length ? <Transcript turns={turns} /> : <p className="text-sm text-slate-400">{phase === 'ringing' ? 'Ringing…' : 'Start a call to see the conversation here, in the original language with an English translation.'}</p>}
             </div>
             <div className="border-t border-slate-100 p-3">
-              <div className="flex gap-2">
-                <button className={recording ? 'btn bg-rose-700 text-white' : 'btn-ghost'} disabled={phase !== 'listening' || !sttOn} onClick={toggleMic} title={sttOn ? 'Push to talk' : 'Speech-to-text needs GROQ_API_KEY or STT_ENGINE=local'}>
-                  {recording ? <><Square size={14} /> Stop</> : <><Mic size={14} /> Speak</>}
-                </button>
-                <input className="input flex-1" placeholder={phase === 'listening' ? 'Type a reply in any language…' : 'Wait for the agent…'} value={text}
+              <div className="flex flex-wrap gap-2">
+                {sttOn && <button className={recording ? 'btn bg-rose-700 text-white' : 'btn-ghost'} disabled={phase !== 'listening'} onClick={toggleMic}>
+                  {recording ? <><Square size={14} aria-hidden="true" /> Stop recording</> : <><Mic size={14} aria-hidden="true" /> Speak</>}
+                </button>}
+                <input className="input min-w-[130px] flex-1" aria-label="Type a reply" placeholder={phase === 'listening' ? 'Type a reply in any language…' : 'Wait for the agent…'} value={text}
                   disabled={phase !== 'listening'} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && sendText()} />
-                <button className="btn-primary" disabled={phase !== 'listening' || !text.trim()} onClick={() => sendText()}><Send size={14} /></button>
+                <button className="btn-primary" aria-label="Send reply" disabled={phase !== 'listening' || !text.trim()} onClick={() => sendText()}><Send size={14} aria-hidden="true" /></button>
               </div>
               <div className="mt-2 flex flex-wrap gap-1">
                 {(QUICK[callLang] || QUICK.en).map((q) => (
